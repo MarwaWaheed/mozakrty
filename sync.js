@@ -104,7 +104,7 @@ ACT.account = () => { sure = ''; drawAcct(); if (!$('#acDlg').open) $('#acDlg').
 const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.600 20H24v8h11.300A12 12 0 1 1 32 15l5.700-5.700A20 20 0 1 0 43.600 20Z"/><path fill="#FF3D00" d="m6.300 14.700 6.600 4.800A12 12 0 0 1 32 15l5.700-5.700A20 20 0 0 0 6.300 14.700Z"/><path fill="#4CAF50" d="M24 44a20 20 0 0 0 13.400-5.200l-6.200-5.200A12 12 0 0 1 12.700 28l-6.500 5A20 20 0 0 0 24 44Z"/><path fill="#1976D2" d="M43.600 20H24v8h11.300a12 12 0 0 1-4.100 5.600l6.200 5.200C37 39.200 44 34 44 24a20 20 0 0 0-.4-4Z"/></svg>';
 function drawAcct() {
   const pic = acUser && acUser.photoURL && /^https:/.test(acUser.photoURL) ? `<img src="${esc(acUser.photoURL)}" alt="" referrerpolicy="no-referrer">` : '';
-  $('#acct').innerHTML = pic || '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9Zm0 2c-4.500 0-8.500 2.300-8.500 5.500V21h17v-1.500c0-3.200-4-5.500-8.500-5.500Z"/></svg>';
+  $('#acct').innerHTML = acUser ? `<span class="av">${pic || `<b>${esc((acUser.displayName || acUser.email || '؟')[0])}</b>`}</span><i class="${acState}"></i>` : `<span class="gi">${G}</span><b>تسجيل الدخول</b>`;
   $('#acct').classList.toggle('in', !!acUser); $('#acct').setAttribute('aria-label', acUser ? 'حسابي' : 'تسجيل الدخول');
   const err = acErr === 'domain' ? `<p class="ace">التسجيل شغال على <a href="${HOME}">mozakrty-mizoo.web.app</a></p>` : acErr ? `<p class="ace">${esc(acErr)}</p>` : '';
   const ask2 = (t, act, b) => `<div class="acq"><p>${t}</p><button data-act="${act}">${b}</button> <button class="alt" data-act="acNo">رجوع</button></div>`;
