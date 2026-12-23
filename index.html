@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مذاكرتي</title>
+<meta name="description" content="مذاكرتي: تايمر مذاكرة ونقاط ومراجعة ذكية، مع القرآن والأذكار والصلاة والسنن، وميزو يساعد ويشجع.">
+<meta property="og:title" content="مذاكرتي">
+<meta property="og:description" content="مذاكرة وعبادة في مكان واحد، مع ميزو.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 30V14' stroke='%231f6b57' stroke-width='3'/><path d='M16 16C6 16 4 9 4 4c8 0 12 4 12 12Z' fill='%232f8f72'/><circle cx='22' cy='11' r='6' fill='%23c8375a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Readex+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <b class="logo">مذاكرتي</b>
+  <nav id="nav" aria-label="الصفحات">
+    <button data-act="tab" data-v="today">الرئيسية</button>
+    <button data-act="tab" data-v="study">دراستي</button>
+    <button data-act="tab" data-v="quran">عبادتي</button>
+  </nav>
+  <button id="pts" data-act="goto" data-v="today:points"><i></i><b></b></button>
+  <button class="icon" data-act="theme" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">
+    <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="today">
+    <div class="scene" id="scene">
+      <svg id="sky" aria-hidden="true"></svg>
+      <div id="photo" aria-hidden="true"></div>
+      <div class="motes" aria-hidden="true"><i style="left:5%;top:45%;animation-delay:-0.0s"></i><i style="left:42%;top:68%;animation-delay:-1.3s"></i><i style="left:79%;top:91%;animation-delay:-2.6s"></i><i style="left:19%;top:64%;animation-delay:-3.9s"></i><i style="left:56%;top:87%;animation-delay:-5.2s"></i><i style="left:93%;top:60%;animation-delay:-6.5s"></i><i style="left:33%;top:83%;animation-delay:-7.8s"></i><i style="left:70%;top:56%;animation-delay:-9.1s"></i><i style="left:10%;top:79%;animation-delay:-10.4s"></i><i style="left:47%;top:52%;animation-delay:-11.7s"></i><i style="left:84%;top:75%;animation-delay:-13.0s"></i><i style="left:24%;top:48%;animation-delay:-14.3s"></i><i style="left:61%;top:71%;animation-delay:-15.6s"></i><i style="left:1%;top:94%;animation-delay:-16.9s"></i><i style="left:38%;top:67%;animation-delay:-18.2s"></i><i style="left:75%;top:90%;animation-delay:-19.5s"></i></div>
+      <div id="lvl"></div>
+      <div class="timer">
+        <p id="hello"></p>
+        <p id="tmode"></p>
+        <div id="clock" role="timer"></div>
+        <div id="tprog" aria-hidden="true"><i></i></div>
+        <div class="tbtns">
+          <button class="go" id="goBtn" data-act="toggle"></button>
+          <button class="ghost" data-act="reset">من الأول</button>
+        </div>
+        <div class="topts">
+          <label>المادة <select id="tsubj" data-ch="tsubj"></select></label>
+          <label>مذاكرة <input id="tf" type="number" min="1" max="180" data-ch="focus"> د</label>
+          <label>راحة <input id="tb" type="number" min="1" max="60" data-ch="brk"> د</label>
+        </div>
+      </div>
+      <div class="mizo" id="mizoH"></div>
+      <div id="tad" hidden><div id="tadA"></div><p id="tadHint"></p><div class="tbtns"><button class="ghost" data-act="tadNext">آية كمان</button><button class="ghost" data-act="tadOff">رجوع</button></div></div>
+      <div class="foot"><div id="strip"></div><div class="fbtns"><button data-act="tad">تأمّل</button><button data-act="bgOpen">الخلفية</button><button id="zenBtn" data-act="zen">وضع التركيز</button></div></div>
+    </div>
+    <div class="journey panel" id="journey">
+      <div class="jh"><h2>رحلة النهارده</h2><p id="jp"></p></div>
+      <div class="trail" id="trail"></div>
+    </div>
+    <div class="tiles" id="homeTiles"></div>
+    <div class="sec card" data-sec="points"><div id="points"></div></div>
+    <div class="sec card" data-sec="stats" hidden><div id="stats"></div><svg id="treeBox" viewBox="-240 -300 480 312" aria-hidden="true"><path d="M-240 4Q0 -22 240 4V12H-240Z" fill="#3f8468"/><g id="tree2"></g></svg><button class="alt" data-act="demo">الشجرة وهي بتكبر</button></div>
+    <div class="sec card" data-sec="rem" id="remSec" hidden>
+      <form data-form="rem" class="row wrap"><input name="t" required maxlength="100" placeholder="أفكرك بإيه؟" aria-label="نص التذكير"><label>الساعة <input name="at" type="time" required></label><label class="ck"><input type="checkbox" name="daily"> كل يوم</label><button>إضافة</button></form>
+      <ul id="rems" class="list"></ul><div id="autos"></div><div id="notif"></div>
+    </div>
+  </section>
+
+  <section id="study" hidden>
+    <h1>دراستي</h1>
+    <div class="tiles"></div>
+    <div class="banner"><div class="bt"><h2></h2><p></p></div><div class="art" id="ba-study"></div></div>
+    <div class="sec" data-sec="tasks">
+      <p class="hint" id="todaySubj"></p>
+      <form data-form="task" class="row"><input name="t" required maxlength="120" placeholder="مهمة جديدة" aria-label="مهمة جديدة"><button>إضافة</button></form>
+      <ul id="tasks" class="list"></ul>
+    </div>
+    <div class="sec" data-sec="subjects" hidden>
+      <form data-form="subject" class="row"><input name="t" required maxlength="50" placeholder="اسم المادة" aria-label="اسم المادة"><button>إضافة</button></form>
+      <div id="subjects"></div>
+    </div>
+    <div class="sec" data-sec="exams" hidden>
+      <form data-form="exam" class="row wrap">
+        <input name="t" required maxlength="50" placeholder="امتحان إيه؟" aria-label="اسم الامتحان">
+        <label>يوم <input name="d" type="date" required></label>
+        <label>عدد الدروس <input name="n" type="number" min="1" max="500" value="10" required></label>
+        <button>إضافة</button>
+      </form>
+      <div id="exams"></div>
+    </div>
+    <div class="sec" data-sec="review" hidden>
+      <form data-form="lesson" class="row wrap"><input name="t" required maxlength="100" placeholder="درس اتذاكر جديد" aria-label="اسم الدرس"><select name="s" id="lsubj" aria-label="المادة"></select><button>إضافة</button></form>
+      <h2>النهارده</h2>
+      <ul id="due" class="list"></ul>
+      <h2>الجاي</h2>
+      <ul id="later" class="list"></ul>
+      <p class="hint">الدرس بيرجع للمراجعة بعد يوم، وبعدين ٣ أيام، وأسبوع، وأسبوعين، وشهر.</p>
+    </div>
+    <div class="sec" data-sec="cards" hidden>
+      <div id="deck"></div>
+      <h2>كارت جديد</h2>
+      <form data-form="card" class="stack"><input name="q" required maxlength="300" placeholder="السؤال" aria-label="السؤال"><textarea name="a" required maxlength="600" rows="2" placeholder="الإجابة" aria-label="الإجابة"></textarea><button>إضافة كارت</button></form>
+    </div>
+    <div class="sec" data-sec="notes" hidden>
+      <button data-act="note">نوت جديد</button>
+      <div id="notes"></div>
+    </div>
+  </section>
+
+  <section id="quran" hidden>
+    <h1>عبادتي</h1>
+    <div class="tiles"></div>
+    <div class="banner"><div class="bt"><h2></h2><p></p></div><div class="art" id="ba-quran"></div></div>
+    <div class="sec worship" data-sec="pray" id="prSec">
+      <div class="split"><p class="hint">بعد كل صلاة، ضغطة عليها بـ١٠ نقط.</p><select id="city" data-ch="city" aria-label="المدينة"></select></div>
+      <div class="prbox"></div>
+    </div>
+    <div class="sec" data-sec="sunan" hidden>
+      <div id="sunan"></div>
+      <form data-form="sunna" class="row"><input name="t" required maxlength="80" placeholder="سنّة أو عادة تانية" aria-label="سنة جديدة"><button>إضافة</button></form>
+    </div>
+    <div class="sec" data-sec="dhikr" hidden>
+      <div class="seg" id="adSeg"></div>
+      <div id="misb" class="dhsec"><div id="ring"></div><div id="dhikr"></div></div>
+      <div id="adh" hidden></div>
+    </div>
+    <div class="sec wide" data-sec="mushaf" hidden>
+    <div class="qwrap">
+      <aside>
+        <div id="ward"></div>
+        <input id="qs" type="search" placeholder="البحث عن سورة" aria-label="البحث عن سورة">
+        <div id="slist"></div>
+      </aside>
+      <div class="reader">
+        <div class="rbar" id="rbar"></div>
+        <div id="hifz" hidden></div>
+        <div id="text"></div>
+      </div>
+    </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ft"><button id="meBtn" data-act="me"></button></footer>
+<dialog id="meDlg" aria-label="تواصل ودعم"></dialog>
+
+<div class="mizo" id="mizoF"></div>
+<div id="remPop" role="alert" hidden></div>
+<div id="sheet" hidden></div>
+<div id="player" hidden></div>
+<div id="toast" role="status"></div>
+<dialog id="rest"></dialog>
+<dialog id="bgDlg" aria-label="خلفية الرئيسية"></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+<audio id="au"></audio>
+<script src="app.js"></script>
+<script src="mizo.js"></script>
+<script src="sections.js"></script>
+<script src="background.js"></script>
+<script src="sky.js"></script>
+<script src="adhkar.js"></script>
+<script src="adh.js"></script>
+<script src="me.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
