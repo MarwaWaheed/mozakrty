@@ -92,6 +92,7 @@ function tips() {
   if (left.length) T.push([`لسه «${left[0].t}» في مهام النهارده. نبدأ بيها؟`, 'wave', [g('ابدأ', 'ابدئي') + ' التايمر', 'toggle']]);
   const w = S.wardGoal - (S.pages[k] || []).length; if (w > 0) T.push([`فاضل ${many(w, 'صفحة', 'صفحتين', 'صفحات')} على ورد النهارده.`, 'wave', ['المصحف', 'goto', 'quran:ward']]);
   if (!S.subjects.length) T.push(['نضيف المواد الأول، وبعدها أقدر أساعد أكتر.', 'wave', ['إضافة مادة', 'goto', 'study:subjects']]);
+  if (window.cloudDirty && !acUser && Object.keys(S.ev).length > 3) T.push(['نحفظ بياناتنا على حساب جوجل؟ كده مش هتضيع، وتظهر على أي جهاز.', 'wave', ['حفظ بياناتي', 'account']]);
   if (!T.length || !S.log.some(l => l.d === k)) T.push([`${ar(S.focus)} دقيقة بس، وأنا معاك${g('', 'ي')}.`, 'happy', [g('ابدأ', 'ابدئي') + ' التايمر', 'toggle']]);
   return T;
 }

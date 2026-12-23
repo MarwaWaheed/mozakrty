@@ -25,6 +25,7 @@
     <button data-act="tab" data-v="quran">عبادتي</button>
   </nav>
   <button id="pts" data-act="goto" data-v="today:points"><i></i><b></b></button>
+  <button id="acct" data-act="account"></button>
   <button class="icon" data-act="theme" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">
     <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
   </button>
@@ -145,6 +146,7 @@
 </main>
 
 <footer class="ft"><button id="meBtn" data-act="me"></button></footer>
+<dialog id="acDlg" aria-label="الحساب"></dialog>
 <dialog id="meDlg" aria-label="تواصل ودعم"></dialog>
 
 <div class="mizo" id="mizoF"></div>
@@ -165,5 +167,6 @@
 <script src="adh.js"></script>
 <script src="me.js"></script>
 <script src="scene.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

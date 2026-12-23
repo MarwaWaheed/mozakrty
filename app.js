@@ -20,7 +20,7 @@ const STEPS = [1, 3, 7, 14, 30];
 const DEF = { theme: '', city: 0, focus: 25, brk: 5, tsubj: '', tasks: [], subjects: [], exams: [], lessons: [], cards: [], log: [], pages: {}, dhikr: {}, wardGoal: 2, last: null, ev: null, name: '', g: null, notes: [], reciter: 0, size: 30, timer: null, prayers: null };
 let S;
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem('ghars') || '{}') }; } catch { S = { ...DEF }; }
-const save = () => { try { localStorage.setItem('ghars', JSON.stringify(S)); } catch { toast('مساحة التخزين مليانة، آخر تعديل ما اتحفظش'); } };
+const save = () => { if (window.cloudDirty) window.cloudDirty(); try { localStorage.setItem('ghars', JSON.stringify(S)); } catch { toast('مساحة التخزين مليانة، آخر تعديل ما اتحفظش'); } };
 
 let toastT, undoS;
 function toast(msg, btn, act) {

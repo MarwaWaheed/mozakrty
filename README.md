@@ -2,11 +2,11 @@
 
 # Mozakrty · مذاكرتي
 
-**An animated Arabic study and worship companion that runs entirely in the browser.**
+**An animated Arabic study and worship companion for the browser.**
 
 Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegranate keeps you company.
 
-### [Open the live site →](https://marwawaheed.github.io/mozakrty/)
+### [Open the live site →](https://mozakrty-mizoo.web.app/)
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css&logoColor=white)
@@ -37,6 +37,9 @@ Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegran
 - **Mizo**, a character who suggests the next step, celebrates progress and delivers reminders.
 - **Contemplation mode:** a quiet night sky with verses about creation. Tap a constellation to learn its name, or tap the sky to plant a star.
 
+### Your data
+- **Optional Google sign-in** keeps progress safe and in step across devices, merging changes instead of overwriting them.
+
 ## Screenshots
 
 | Daylight sky | Daily journey |
@@ -57,7 +60,7 @@ Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegran
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
+Plain HTML, CSS and JavaScript, with no framework and no build step. Optional sign-in and sync use Firebase Authentication and Cloud Firestore.
 
 - The scenery, tree, constellations and Mizo are **SVG generated in code** and animated with CSS.
 - The sky follows the **real prayer times** of the selected city: dawn, day, sunset and night.
@@ -71,6 +74,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 | `mizo.js` | Points, levels and the Mizo character |
 | `sections.js` | Section layouts, illustrations, daily journey and reminders |
 | `adhkar.js`, `adh.js` | Adhkar texts and the counter |
+| `sync.js`, `firestore.rules` | Google sign-in, cross-device merge and access rules |
 | `background.js`, `me.js` | Background picker and contact card |
 
 ## Run it locally
@@ -85,7 +89,7 @@ Then open `http://localhost:8000`.
 
 ## Privacy
 
-There are no accounts and no analytics. Tasks, notes and progress stay in the visitor's own browser. The site contacts outside services only to load content such as Quran text, recitations, prayer times, fonts and images.
+Signing in is optional and there are no analytics. Without an account, tasks, notes and progress stay in the visitor's own browser. After signing in with Google, the same data is also stored in Cloud Firestore, where the security rules let each user reach only their own document. Signing out clears the device, and the account and its data can be deleted from the account window. Other outside services are used only to load content such as Quran text, recitations, prayer times, fonts and images.
 
 ## Sources
 
