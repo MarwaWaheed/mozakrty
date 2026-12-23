@@ -7,7 +7,7 @@ const ME = {
   name: 'Marwa Waheed',
   about: 'طالبة ذكاء اصطناعي، قسم الروبوتات، جامعة حورس',
   photo: 'https://avatars.githubusercontent.com/u/221654888?v=4&s=240',
-  phone: '',
+  phone: '01014978899',
   linkedin: 'https://www.linkedin.com/in/marwa-waheed-33a249326',
   github: 'https://github.com/MarwaWaheed'
 };
