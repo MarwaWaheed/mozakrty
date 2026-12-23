@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://mozakrty-mizoo.web.app/sitemap.xml
