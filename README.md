@@ -75,6 +75,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. Optional si
 | `sections.js` | Section layouts, illustrations, daily journey and reminders |
 | `adhkar.js`, `adh.js` | Adhkar texts and the counter |
 | `sync.js`, `firestore.rules` | Google sign-in, cross-device merge and access rules |
+| `visits.js` | Anonymous visit counter |
 | `background.js`, `me.js` | Background picker and contact card |
 
 ## Run it locally
@@ -89,7 +90,7 @@ Then open `http://localhost:8000`.
 
 ## Privacy
 
-Signing in is optional and there are no analytics. Without an account, tasks, notes and progress stay in the visitor's own browser. After signing in with Google, the same data is also stored in Cloud Firestore, where the security rules let each user reach only their own document. Signing out clears the device, and the account and its data can be deleted from the account window. Other outside services are used only to load content such as Quran text, recitations, prayer times, fonts and images.
+Signing in is optional. The site keeps an anonymous visit count (a number that goes up by one, with nothing about the visitor) and uses no other analytics. Without an account, tasks, notes and progress stay in the visitor's own browser. After signing in with Google, the same data is also stored in Cloud Firestore, where the security rules let each user reach only their own document. Signing out clears the device, and the account and its data can be deleted from the account window. Other outside services are used only to load content such as Quran text, recitations, prayer times, fonts and images.
 
 ## Sources
 
