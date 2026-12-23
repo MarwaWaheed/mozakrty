@@ -9,14 +9,14 @@ service cloud.firestore {
         && request.resource.data.data is string
         && request.resource.data.at is number;
     }
-    // Anonymous visit counters: anyone may read them or add exactly one,
-    // and only to the running total or to today's count (UTC+2).
+    // Anonymous visit counters: anyone may add exactly one,
+    // and only to the running total or to today's count (UTC+2). Only the site owner may read them.
     function today() {
       let t = request.time + duration.value(2, 'h');
       return string(t.year()) + '-' + string(t.month()) + '-' + string(t.day());
     }
     match /stats/{id} {
-      allow get: if true;
+      allow get: if request.auth != null && request.auth.uid == 'ccXqKEkITFUpUuGbiA3kBFqKcmS2';
       allow create: if (id == 'total' || id == today())
         && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
       allow update: if (id == 'total' || id == today())

@@ -274,3 +274,4 @@ body:has(#player:not([hidden])) #mizoF{bottom:88px}
 @media(max-width:800px){#acct:not(.in){padding:3px;border-radius:50%}#acct:not(.in)>b{display:none}#acct .gi{width:25px;height:25px}#acct .gi svg{width:15px}#acct .av{width:31px;height:31px}}
 @media(max-width:430px){.top{gap:5px;padding:8px}.top .logo{font-size:15px}.top nav button{padding:7px 4px;font-size:13px}.top nav button::after{inset-inline:4px}}
 .stn{display:flex;gap:10px;margin:16px 0}.stn div{flex:1;background:var(--bg);border-radius:18px;padding:14px 8px}.stn b{display:block;font-size:44px;font-weight:600;line-height:1.15;color:var(--rum)}.stn span{font-size:14px;color:var(--soft)}
+.vb{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;border-radius:16px;padding:12px;margin:4px 0 8px;background:linear-gradient(100deg,#4b3b86,#b92f52);color:#fff;font-weight:500}.vb svg{width:20px;fill:#ffc861}

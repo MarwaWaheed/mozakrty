@@ -2,6 +2,8 @@
 /* ---------- حساب جوجل وحفظ البيانات (اختياري) ----------
    مفتاح الويب ده عام بطبيعته؛ اللي بيحمي البيانات هو firestore.rules */
 const FB = { apiKey: 'AIzaSyBFScxhiQtQ9xA5yf1WY4u6QbXcA95d5tY', authDomain: 'mozakrty-mizoo.firebaseapp.com', projectId: 'mozakrty-mizoo', storageBucket: 'mozakrty-mizoo.firebasestorage.app', messagingSenderId: '1074157748863' };
+/* حساب صاحبة الموقع: ليه زرار الزوار بس، ونفس الرقم في firestore.rules */
+const OWNER = 'ccXqKEkITFUpUuGbiA3kBFqKcmS2';
 const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/firebase-', HOME = 'https://mozakrty-mizoo.web.app/';
 /* اللي بيتحفظ على الحساب. التايمر والخلفية والوضع الليلي بيفضلوا خاصين بكل جهاز */
 const KEYS = ['name', 'g', 'city', 'focus', 'brk', 'tsubj', 'tasks', 'subjects', 'exams', 'lessons', 'cards', 'notes', 'log', 'pages', 'dhikr', 'adh', 'wardGoal', 'last', 'reciter', 'size', 'ev', 'sunan', 'rem', 'auto'];
@@ -78,6 +80,7 @@ async function onUser(u) {
   /* حساب تاني على نفس الجهاز: بيانات الحساب اللي قبله ما تختلطش بيه */
   if (meta && meta.uid !== u.uid) { applyData({ ...blank(), sunan: [], rem: [] }); setMeta({ uid: u.uid, base: pick() }); }
   cloud = f => fb.F.runTransaction(fb.db, async tx => { const ref = myDoc(), s = await tx.get(ref), out = f(s.exists() ? JSON.parse(s.data().data) : null); if (out) tx.set(ref, { data: JSON.stringify(out), at: Date.now() }); });
+  if (window.onAcct) window.onAcct();
   await syncNow();
 }
 const AUTH_ERR = { 'auth/operation-not-allowed': 'التسجيل بجوجل لسه مش متفعل.', 'auth/configuration-not-found': 'التسجيل بجوجل لسه مش متفعل.', 'auth/popup-blocked': 'المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة وجرب تاني.', 'auth/network-request-failed': 'النت فاصل. نجرب تاني بعد شوية.' };
@@ -110,7 +113,7 @@ function drawAcct() {
   const ask2 = (t, act, b) => `<div class="acq"><p>${t}</p><button data-act="${act}">${b}</button> <button class="alt" data-act="acNo">رجوع</button></div>`;
   $('#acDlg').innerHTML = '<button class="quiet mx" data-act="acClose">إغلاق</button>' + (acUser
     ? `<div class="face big">${pic || `<span>${esc((acUser.displayName || acUser.email || '؟')[0])}</span>`}</div><h2>${esc(acUser.displayName || '')}</h2><p class="hint" dir="ltr">${esc(acUser.email || '')}</p><p class="acs ${acState}">${acState === 'saving' ? 'بنحفظ…' : acState === 'err' ? 'لسه ما اتحفظش' : 'كل حاجة محفوظة ✓'}</p>${err}`
-      + (sure === 'out' ? ask2('بياناتك محفوظة على حسابك، وهتتشال من الجهاز ده بس.', 'acOut', 'تسجيل الخروج') : sure === 'del' ? ask2('هيتمسح الحساب وكل اللي محفوظ عليه من السحابة، ومش هينفع يرجع.', 'acDel', 'مسح نهائي') : '<div class="after" style="justify-content:center"><button data-act="acSync">حفظ دلوقتي</button><button class="alt" data-act="acOut">تسجيل الخروج</button></div><button class="quiet" data-act="acDel">مسح حسابي وبياناتي</button>')
+      + (sure === 'out' ? ask2('بياناتك محفوظة على حسابك، وهتتشال من الجهاز ده بس.', 'acOut', 'تسجيل الخروج') : sure === 'del' ? ask2('هيتمسح الحساب وكل اللي محفوظ عليه من السحابة، ومش هينفع يرجع.', 'acDel', 'مسح نهائي') : '<div class="after" style="justify-content:center"><button data-act="acSync">حفظ دلوقتي</button><button class="alt" data-act="acOut">تسجيل الخروج</button></div>' + (acUser.uid === OWNER ? '<button class="vb" data-act="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9H4Zm6 0V4h4v16h-4Zm6 0v-6h4v6h-4Z"/></svg>زوار الموقع</button>' : '') + '<button class="quiet" data-act="acDel">مسح حسابي وبياناتي</button>')
     : `<div class="mizo rmz" data-m="wave">${MIZO}</div><h2>نحفظ بياناتك؟</h2><p class="hint">بحساب جوجل، نقاطك ومهامك ونوتاتك وعباداتك بتفضل محفوظة، وتظهر على الموبايل والكمبيوتر.</p>${err}<button class="gb" data-act="acIn" ${fb ? '' : 'disabled'}>${G}<span>${fb ? 'الدخول بحساب جوجل' : 'لحظة…'}</span></button><p class="hint">بنستخدم الاسم والصورة والإيميل للحساب بس، ومحدش غيرك يقدر يفتح بياناتك من الموقع. ومن غير تسجيل كل حاجة شغالة عادي.</p>`);
 }
 $('#acDlg').addEventListener('click', e => { if (e.target.id === 'acDlg') e.target.close(); });
