@@ -133,14 +133,16 @@ async function showRest(min) {
 }
 
 /* ---------- الصلاة ---------- */
-const CITIES = [['القاهرة', 'Cairo', 'Egypt', 5], ['الجيزة', 'Giza', 'Egypt', 5], ['الإسكندرية', 'Alexandria', 'Egypt', 5], ['المنصورة', 'Mansoura', 'Egypt', 5], ['طنطا', 'Tanta', 'Egypt', 5], ['أسيوط', 'Asyut', 'Egypt', 5], ['أسوان', 'Aswan', 'Egypt', 5], ['مكة', 'Makkah', 'Saudi Arabia', 4], ['الرياض', 'Riyadh', 'Saudi Arabia', 4], ['جدة', 'Jeddah', 'Saudi Arabia', 4], ['الكويت', 'Kuwait City', 'Kuwait', 9], ['دبي', 'Dubai', 'United Arab Emirates', 16], ['عمّان', 'Amman', 'Jordan', 23]];
+/* [الاسم، خط العرض، خط الطول، طريقة الحساب، الدولة]. الاختيار بيتحفظ برقم المكان، فأي مدينة جديدة تتضاف في الآخر */
+const CITIES = [['القاهرة', 30.0444, 31.2357, 5, 'مصر'], ['الجيزة', 30.0131, 31.2089, 5, 'مصر'], ['الإسكندرية', 31.2001, 29.9187, 5, 'مصر'], ['الدقهلية (المنصورة)', 31.0409, 31.3785, 5, 'مصر'], ['الغربية (طنطا)', 30.7865, 31.0004, 5, 'مصر'], ['أسيوط', 27.1809, 31.1837, 5, 'مصر'], ['أسوان', 24.0889, 32.8998, 5, 'مصر'], ['مكة', 21.4225, 39.8262, 4, 'السعودية'], ['الرياض', 24.7136, 46.6753, 4, 'السعودية'], ['جدة', 21.4858, 39.1925, 4, 'السعودية'], ['مدينة الكويت', 29.3759, 47.9774, 9, 'الكويت'], ['دبي', 25.2048, 55.2708, 16, 'الإمارات'], ['عمّان', 31.9539, 35.9106, 23, 'الأردن'], ['القليوبية (بنها)', 30.466, 31.1848, 5, 'مصر'], ['البحيرة (دمنهور)', 31.0341, 30.4682, 5, 'مصر'], ['مطروح', 31.3543, 27.2373, 5, 'مصر'], ['كفر الشيخ', 31.1107, 30.9388, 5, 'مصر'], ['المنوفية (شبين الكوم)', 30.5526, 31.009, 5, 'مصر'], ['دمياط', 31.4165, 31.8133, 5, 'مصر'], ['الشرقية (الزقازيق)', 30.5877, 31.502, 5, 'مصر'], ['بورسعيد', 31.2653, 32.3019, 5, 'مصر'], ['الإسماعيلية', 30.5965, 32.2715, 5, 'مصر'], ['السويس', 29.9668, 32.5498, 5, 'مصر'], ['شمال سيناء (العريش)', 31.1316, 33.7984, 5, 'مصر'], ['جنوب سيناء (الطور)', 28.2417, 33.6222, 5, 'مصر'], ['الفيوم', 29.3084, 30.8428, 5, 'مصر'], ['بني سويف', 29.0661, 31.0994, 5, 'مصر'], ['المنيا', 28.1099, 30.7503, 5, 'مصر'], ['سوهاج', 26.557, 31.6948, 5, 'مصر'], ['قنا', 26.1551, 32.716, 5, 'مصر'], ['الأقصر', 25.6872, 32.6396, 5, 'مصر'], ['البحر الأحمر (الغردقة)', 27.2579, 33.8116, 5, 'مصر'], ['الوادي الجديد (الخارجة)', 25.439, 30.5586, 5, 'مصر']];
+const cityOpts = () => { const bare = n => n.replace(/^ال/, ''), by = {}; CITIES.forEach((c, i) => (by[c[4]] = by[c[4]] || []).push([c[0], i])); return Object.entries(by).map(([k, L]) => `<optgroup label="${k === 'مصر' ? 'محافظات مصر' : k}">${L.sort((a, b) => bare(a[0]).localeCompare(bare(b[0]), 'ar')).map(([n, i]) => `<option value="${i}" ${i === S.city ? 'selected' : ''}>${n}</option>`).join('')}</optgroup>`).join(''); };
 const PR = [['Fajr', 'الفجر'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
 let prErr = false;
 async function loadPrayers() {
   const c = S.city, d = key(); if (S.prayers && S.prayers.d === d && S.prayers.c === c) return renderPrayers();
   S.prayers = null; prErr = false; renderPrayers();
   try {
-    const [, city, country, m] = CITIES[c], r = await fetch(`https://api.aladhan.com/v1/timingsByCity/${d.split('-').reverse().join('-')}?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${m}`);
+    const [, lat, lon, m] = CITIES[c], r = await fetch(`https://api.aladhan.com/v1/timings/${d.split('-').reverse().join('-')}?latitude=${lat}&longitude=${lon}&method=${m}`);
     if (!r.ok) throw 0; const j = await r.json(), t = {};
     for (const k of ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) t[k] = j.data.timings[k].slice(0, 5);
     if (S.city === c) { S.prayers = { d, c, t }; save(); }

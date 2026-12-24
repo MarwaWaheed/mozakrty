@@ -28,7 +28,7 @@ Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegran
 ### Worship
 - **Full Quran reader** with five reciters, Tafsir Al-Muyassar and a daily reading goal.
 - **Memorization mode** that repeats verses and gradually hides words.
-- **Prayer times** for 13 Arab cities, with a daily prayer tracker.
+- **Prayer times** for every Egyptian governorate and major cities in Saudi Arabia, Kuwait, the UAE and Jordan, with a daily prayer tracker.
 - **Morning, evening and sleep adhkar** in full, with a counter for each one.
 - **Daily sunan checklist** that adapts to the day of the week.
 

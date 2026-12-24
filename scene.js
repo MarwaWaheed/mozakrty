@@ -105,6 +105,6 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(dra
 
 /* ---------- البداية ---------- */
 theme(S.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
-$('#city').innerHTML = CITIES.map((c, i) => `<option value="${i}" ${i === S.city ? 'selected' : ''}>${c[0]}</option>`).join('');
+$('#city').innerHTML = cityOpts();
 initSecs(); initMizo(); renderAll(); tab(['today', 'study', 'quran'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today');
 loadPrayers().then(drawScene); tick(); setInterval(tick, 500); applyBg();
