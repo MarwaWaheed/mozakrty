@@ -17,12 +17,12 @@ function drawScene() {
   const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
   if (!introAt) introAt = now;
   const el = now - introAt, lay = (k, d, s) => `<g class="px" style="--k:${k}"><g ${el < 2600 && !calm ? `class="rise" style="animation-delay:${R(d - el)}ms"` : ''}>${s}</g></g>`;
-  const Y = h * .72, u = Math.min(w, 1500);
+  const Y = h * (wide ? .72 : .655), u = Math.min(w, 1500);
   const shape = (f, fill) => { let d = `M-60 ${h + 40}`; for (let x = -60; x <= w + 70; x += 10) d += `L${x} ${R(f(x) * 10) / 10}`; return `<path d="${d}V${h + 40}Z" fill="${fill}"/>`; };
   const ridge = (b, a, p, q) => x => Y - b - a * (.55 * Math.abs(Math.sin(x / u * q + p)) + .3 * Math.abs(Math.sin(x / u * q * 2.3 + p * 2)) + .08 * Math.sin(x / u * q * 9 + p));
   const tx = wide ? w * .19 : w * .27;
-  const near = x => h * (wide ? .85 : .825) - (wide ? 46 : 20) * Math.exp(-(((x - tx) / (w * .2)) ** 2)) + 9 * Math.sin(x / 170);
-  const front = x => h * (wide ? .9 : .85) + 8 * Math.sin(x / 210 + 2);
+  const near = x => h * (wide ? .85 : .755) - (wide ? 46 : 20) * Math.exp(-(((x - tx) / (w * .2)) ** 2)) + 9 * Math.sin(x / 170);
+  const front = x => h * (wide ? .9 : .785) + 8 * Math.sin(x / 210 + 2);
 
   const stars = dark ? many(wide ? 130 : 70, () => `<circle ${rnd() < .35 ? `class="star" style="animation-delay:-${(rnd() * 5).toFixed(1)}s"` : ''} cx="${R(rnd() * w)}" cy="${R(rnd() * Y * .85)}" r="${(.4 + rnd() * 1.3).toFixed(1)}" fill="#fff" opacity="${(.35 + rnd() * .65).toFixed(2)}"/>`) : '';
   const shoot = ph === 'night' ? '' : ph === 'dawn' ? many(1, i => `<g transform="translate(${w * (.75 - i * .4)} ${40 + i * 50}) rotate(155)"><path class="shoot" style="animation-delay:${3 + i * 6}s" d="M0 0H110" stroke="url(#tail)" stroke-width="2.200" stroke-linecap="round"/></g>`) : '';
@@ -106,5 +106,5 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(dra
 /* ---------- البداية ---------- */
 theme(S.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
 $('#city').innerHTML = cityOpts();
-initSecs(); initMizo(); renderAll(); tab(['today', 'study', 'quran'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today');
+initSecs(); initMizo(); renderAll(); tab(pendingRoom ? 'together' : ['today', 'study', 'quran', 'together'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today');
 loadPrayers().then(drawScene); tick(); setInterval(tick, 500); applyBg();

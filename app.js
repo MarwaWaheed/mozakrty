@@ -2,8 +2,8 @@
 /* ---------- أدوات ---------- */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const ar = n => Number(n).toLocaleString('ar-EG', { useGrouping: false });
-const arT = s => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const ar = n => Number(n).toLocaleString(EN ? 'en-US' : 'ar-EG', { useGrouping: false });
+const arT = s => EN ? s : s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const key = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const addDays = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return key(d); };
 const diff = k => Math.round((new Date(k + 'T12:00') - new Date(key() + 'T12:00')) / 864e5);
@@ -104,7 +104,7 @@ function finish() {
   const T = S.timer;
   if (T.mode === 'focus') {
     const min = Math.round(T.dur / 6e4), dd = key(new Date(T.ends)); S.log.push({ d: dd, min, s: S.tsubj }); lastXY = null;
-    S.timer = newTimer('break'); S.timer.ends = Date.now() + S.timer.left; save(); chime(); petals(); drawTree(); renderToday(); showRest(min); award('foc:' + T.ends, min, dd); say(`${g('شاطر', 'شاطرة')}${nm()}! ${ar(min)} نقطة جديدة.`, 'happy');
+    S.timer = newTimer('break'); S.timer.ends = Date.now() + S.timer.left; save(); chime(); petals(); drawTree(); renderToday(); const fp = focusPts(T.ends, T.dur); showRest(fp); award('foc:' + T.ends, fp, dd); say(`${g('شاطر', 'شاطرة')}${nm()}! ${ar(fp)} نقطة جديدة.`, 'happy');
   } else { S.timer = newTimer(); save(); chime(); $('#rest').close(); say('الراحة خلصت. جلسة كمان؟', 'wave', [g('ابدأ', 'ابدئي'), 'toggle']); }
   tick();
 }
@@ -112,13 +112,13 @@ let day = key(), ph0, alerted = '';
 function tick() {
   if (S.timer.ends && left() <= 0) return finish();
   const T = S.timer, t = mmss(left());
-  setClock(t); $('#scene').classList.toggle('run', !!T.ends); $('#tmode').textContent = T.mode === 'break' ? 'وقت الراحة' : T.ends ? 'وقت التركيز' : 'نبدأ؟';
+  setClock(t); $('#scene').classList.toggle('run', !!T.ends); $('#tmode').textContent = T.mode === 'break' ? 'وقت الراحة' : T.ends ? 'وقت التركيز' : 'نبدأ؟'; if (T.mode === 'focus' && inBaraka()) $('#tmode').innerHTML = `<span>${T.ends ? 'وقت التركيز' : 'نبدأ؟'}</span> <span class="x10">الدقيقة بـ١٠ نقط لحد الضهر</span>`;
   $('#goBtn').textContent = T.ends ? 'استراحة سريعة' : T.left < T.dur ? g('كمل', 'كملي') : g('ابدأ', 'ابدئي');
-  document.title = T.ends ? `${t} · مذاكرتي` : 'مذاكرتي'; const b = $('#rest .breath'); if (b) b.textContent = t;
+  document.title = T.ends ? `${t} · ${EN ? 'Mozakrty' : 'مذاكرتي'}` : EN ? 'Mozakrty' : 'مذاكرتي'; const b = $('#rest .breath'); if (b) b.textContent = t;
   moveOrb();
-  if (day !== key()) { day = key(); loadPrayers(); renderAll(); }
+  if (day !== key()) { day = key(); hOff = 0; loadPrayers(); renderAll(); }
   if (ph0 !== phase()) { ph0 = phase(); drawScene(); }
-  prayerTick(); mizoTick(); remTick();
+  prayerTick(); mizoTick(); remTick(); roomTick();
 }
 /* مواضع آيات قصيرة للراحة؛ النص نفسه بييجي من المصدر */
 const RESTS = [[94, 5, 6], [13, 28, 28], [20, 25, 28], [20, 114, 114], [39, 53, 53], [2, 186, 186], [65, 3, 3], [93, 3, 5], [3, 139, 139], [29, 69, 69]];
@@ -155,8 +155,8 @@ function renderPrayers() {
   const p = S.prayers;
   if (!p) { $$('.prbox').forEach(b => b.innerHTML = prErr ? '<p class="hint">المواقيت ما اتحملتش، ممكن النت يكون فاصل. <button class="alt" data-act="prayers">محاولة تاني</button></p>' : '<p class="hint">بنحمل المواقيت…</p>'); return; }
   const nx = PR.find(([k]) => p.t[k] > now5());
-  const html = `<div class="pr">${PR.map(x => { const [h, m] = p.t[x[0]].split(':'); const ok = !!S.ev[`pr:${key()}:${x[0]}`], soon = p.t[x[0]] > now5(); return `<button class="${x === nx ? 'next' : ''}" data-act="pray" data-v="${x[0]}" aria-pressed="${ok}" ${soon && !ok ? 'disabled' : ''} aria-label="صليت ${x[1]}">${x[1]}<b>${arT(`${h % 12 || 12}:${m}`)}</b><i>${ok ? '✓' : soon ? '' : '+١٠'}</i></button>`; }).join('')}</div>`;
-  $$('.prbox').forEach(b => b.innerHTML = html);
+  const html = `<div class="pr">${PR.map(x => { const [h, m] = p.t[x[0]].split(':'); const ok = !!S.ev[`pr:${key()}:${x[0]}`], soon = p.t[x[0]] > now5(); return `<button class="${x === nx ? 'next' : ''}" data-act="pray" data-v="${x[0]}" aria-pressed="${ok}" ${soon && !ok ? 'disabled' : ''} aria-label="صليت ${x[1]}">${x[1]}<b>${arT(`${h % 12 || 12}:${m}`)}</b><i>${ok ? '✓' : soon ? '' : '+' + ar(onTime(x[0]) ? 10 + BONUS : 10)}</i></button>`; }).join('')}</div>`;
+  $$('.prbox').forEach(b => b.innerHTML = html); renderQiyam();
 }
 let lastMin;
 function prayerTick() {
@@ -217,15 +217,15 @@ async function cached(k, get) {
   if (d) try { d.transaction('k', 'readwrite').objectStore('k').put(v, k); } catch { } return v;
 }
 const api = async p => { const r = await fetch('https://api.alquran.cloud/v1/' + p); if (!r.ok) throw Error(r.status); return (await r.json()).data; };
-const loadList = () => cached('list', async () => (await api('surah')).map(s => ({ n: s.number, name: s.name, c: s.numberOfAyahs })));
+const loadList = () => cached(EN ? 'liste' : 'list', async () => (await api('surah')).map(s => ({ n: s.number, name: EN ? 'Surah ' + s.englishName : s.name, c: s.numberOfAyahs })));
 /* المصدر بيحط البسملة في أول الآية الأولى، فبنفصلها (أول ٤ كلمات) ما عدا الفاتحة والتوبة */
-const loadSurah = n => cached('s' + n, async () => {
-  const [q, t] = await api(`surah/${n}/editions/quran-uthmani,ar.muyassar`); let bsm = '';
+const loadSurah = n => cached((EN ? 'e' : 's') + n, async () => {
+  const [q, t] = await api(`surah/${n}/editions/quran-uthmani,${EN ? 'en.sahih' : 'ar.muyassar'}`); let bsm = '';
   const a = q.ayahs.map((x, i) => ({ g: x.number, i: x.numberInSurah, p: x.page, t: x.text.replace(/\ufeff/g, '').trim(), f: t.ayahs[i].text }));
   if (n !== 1 && n !== 9) { const w = a[0].t.split(' '); bsm = w.slice(0, 4).join(' '); a[0].t = w.slice(4).join(' '); }
   return { n, bsm, a };
 });
-const norm = s => s.normalize('NFD').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^سوره\s*/, '');
+const norm = s => s.normalize('NFD').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^سوره\s*/, '').toLowerCase();
 let LIST = [], cur = null, sel = -1, hz = null, seq = 0;
 async function initQuran() {
   if (LIST.length) return; $('#slist').innerHTML = '<p class="hint">بنحمل السور…</p>';
@@ -287,11 +287,12 @@ au.onerror = () => { if (pl) toast('الصوت ما اشتغلش، ممكن ال
 /* ---------- الأحداث ---------- */
 function tab(v) { document.body.dataset.tab = v; $$('main>section').forEach(s => s.hidden = s.id !== v); $$('#nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); $('#sheet').hidden = true; history.replaceState(null, '', '#' + v); scrollTo(0, 0); if (v === 'today') { renderToday(); drawScene(); } if (SECS[v]) openSec(v, CUR[v], true); if (v === 'quran') { renderWard(); initQuran(); } }
 function theme(t) { document.documentElement.dataset.theme = t; S.theme = t; save(); }
-function renderAll() { renderToday(); renderStudy(); renderReview(); renderWard(); renderNotes(); renderSunan(); segs(); renderRem(); ring(); score(); fresh = ''; }
+function renderAll() { renderToday(); renderStudy(); renderReview(); renderWard(); renderNotes(); renderSunan(); segs(); renderDates(); renderFast(); renderQiyam(); renderRoom(); renderRem(); ring(); score(); fresh = ''; }
 const find = (l, id) => S[l].find(x => x.id === id);
 function tipNow() { tip(); }
 const toReader = () => $('.reader').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 const ACT = {
+  lang: () => setLang(EN ? 'ar' : 'en'),
   mizo: tipNow, pray: d => pray(d.v, PR.find(x => x[0] === d.v)[1]), rename: () => { tab('today'); ask(); }, note: () => { fresh = uid(); S.notes.unshift({ id: fresh, t: '' }); save(); renderAll(); $('#notes textarea').focus(); },
   goto: d => { const [v, id] = d.v.split(':'); if ($('#' + v).hidden) tab(v); $('#' + id).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); },
   tab: d => tab(d.v), theme: () => theme(S.theme === 'dark' ? 'light' : 'dark'), toggle: () => { $('#toast').classList.remove('on'); toggle(); }, demo: () => demo(), zen: () => zen(!document.body.classList.contains('zen')), prayers: loadPrayers, retry: initQuran,

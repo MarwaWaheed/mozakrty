@@ -9,6 +9,37 @@ service cloud.firestore {
         && request.resource.data.data is string
         && request.resource.data.at is number;
     }
+    // Leaderboards: signed-in users see nicknames and totals; each user writes only their own row.
+    function name(n) { return n is string && n.size() >= 1 && n.size() <= 16; }
+    match /boards/{period}/u/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && period.matches('^(d-\\d{4}-\\d{2}-\\d{2}|w-\\d{4}-\\d{2}-\\d{2}|m-\\d{4}-\\d{2})$')
+        && request.resource.data.keys().hasOnly(['n', 'pts', 'at']) && name(request.resource.data.n)
+        && request.resource.data.pts is int && request.resource.data.pts > 0 && request.resource.data.pts <= 200000;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // Study rooms: a room can be opened only by its code, and only members see who is inside.
+    match /rooms/{code} {
+      function member() { return exists(/databases/$(database)/documents/rooms/$(code)/m/$(request.auth.uid)); }
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['host', 'at']) && request.resource.data.host == request.auth.uid;
+      allow update: if request.auth != null && member()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t'])
+        && request.resource.data.t.keys().hasOnly(['ends', 'dur', 'by']) && request.resource.data.t.ends is number
+        && request.resource.data.t.dur <= 10800000 && name(request.resource.data.t.by);
+      allow delete: if request.auth != null && resource.data.host == request.auth.uid;
+      match /m/{uid} {
+        allow read: if request.auth != null && member();
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/rooms/$(code))
+          && request.resource.data.keys().hasOnly(['n', 'st', 'ends', 'at']) && name(request.resource.data.n)
+          && request.resource.data.st in ['focus', 'break', 'idle'];
+        allow delete: if request.auth != null && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/rooms/$(code)).data.host == request.auth.uid);
+      }
+    }
     // Anonymous visit counters: anyone may add exactly one,
     // and only to the running total or to today's count (UTC+2). Only the site owner may read them.
     function today() {

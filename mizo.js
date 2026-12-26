@@ -1,12 +1,12 @@
 'use strict';
 /* ---------- النقاط والمستويات ---------- */
-const g = (m, f) => S.g === 'm' ? m : f;
+const g = (m, f) => EN || S.g === 'm' ? m : f;
 const LV = ['بذرة', 'برعم', 'شتلة', 'شجرة صغيرة', 'شجرة مثمرة', 'بستان'];
 if (!S.ev) { S.ev = {}; S.log.forEach((l, i) => S.ev['foc:old' + i] = [l.d, l.min]); for (const d in S.pages) S.pages[d].forEach(p => S.ev[`pg:${d}:${p}`] = [d, 5]); save(); }
 const total = () => Object.values(S.ev).reduce((a, e) => a + e[1], 0);
 const start = n => 50 * n * (n - 1);
 const level = p => { let n = 1; while (p >= start(n + 1)) n++; return n; };
-const SRC = [['المذاكرة', 'نقطة على كل دقيقة تركيز', ['foc']], ['الصلاة', '١٠ على كل صلاة، و٢٠ زيادة لما الخمسة يكملوا', ['pr', 'prall']], ['القرآن والأذكار والسنن', '٥ على كل صفحة أو ذكر كامل أو سنّة', ['pg', 'dh', 'sn']], ['المهام والمراجعة', '٥ على كل مهمة أو درس، و٢ على كل كارت', ['task', 'ex', 'rev', 'card']]];
+const SRC = [['المذاكرة', 'نقطة على كل دقيقة، و١٠ على الدقيقة من الفجر للضهر', ['foc']], ['الصلاة', '١٠ على كل صلاة، و٥ زيادة في أول نص ساعة، و٢٠ لما الخمسة يكملوا', ['pr', 'prall', 'prb']], ['قيام الليل والصيام', '٢٠ على كل ليلة أو يوم', ['qy', 'fast']], ['القرآن والأذكار والسنن', '٥ على كل صفحة أو ذكر كامل أو سنّة', ['pg', 'dh', 'sn']], ['المهام والمراجعة', '٥ على كل مهمة أو درس، و٢ على كل كارت', ['task', 'ex', 'rev', 'card']]];
 let shown = total(), lastXY = null;
 document.addEventListener('pointerdown', e => lastXY = [e.clientX, e.clientY], true);
 function award(k, pts, day = key()) {
@@ -28,7 +28,7 @@ function fly(pts) {
 }
 let cnt;
 function score() {
-  renderTiles();
+  renderTiles(); if (window.boardDirty) window.boardDirty();
   const t = total(), n = level(t), a = start(n), b = start(n + 1), from = shown, t0 = performance.now(); shown = t; cancelAnimationFrame(cnt);
   const put = v => { $('#pts b').textContent = ar(v); }; $('#pts').setAttribute('aria-label', `${t} نقطة`);
   if (calm || from === t || document.hidden) put(t); else (function f() { const p = Math.min(1, (performance.now() - t0) / 700); put(Math.round(from + (t - from) * p)); if (p < 1) cnt = requestAnimationFrame(f); })();

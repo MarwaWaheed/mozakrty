@@ -28,16 +28,21 @@ Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegran
 ### Worship
 - **Full Quran reader** with five reciters, Tafsir Al-Muyassar and a daily reading goal.
 - **Memorization mode** that repeats verses and gradually hides words.
-- **Prayer times** for every Egyptian governorate and major cities in Saudi Arabia, Kuwait, the UAE and Jordan, with a daily prayer tracker.
+- **Prayer times** with an early-prayer bonus, for every Egyptian governorate and major cities in Saudi Arabia, Kuwait, the UAE and Jordan, with a daily prayer tracker.
 - **Morning, evening and sleep adhkar** in full, with a counter for each one.
 - **Daily sunan checklist** that adapts to the day of the week.
+- **Hijri calendar** with the white days of each month and a fasting log.
+- **Night prayer** section with a streak, the time of the last third, and short verses and hadiths.
 
 ### Motivation
-- **Points, levels and a daily journey** with five stops to complete.
+- **Points, levels and a daily journey** with five stops to complete. Focus minutes between Fajr and noon count ten times.
+- **Study rooms:** friends join with a code and start one shared timer. No microphone and no chat.
+- **Leaderboards** by day, week and month. Joining is optional and shows only a nickname and a total.
 - **Mizo**, a character who suggests the next step, celebrates progress and delivers reminders.
 - **Contemplation mode:** a quiet night sky with verses about creation. Tap a constellation to learn its name, or tap the sky to plant a star.
 
-### Your data
+### Languages and data
+- **Arabic and English**, switched from the header, with the layout mirrored to match.
 - **Optional Google sign-in** keeps progress safe and in step across devices, merging changes instead of overwriting them.
 
 ## Screenshots
@@ -74,6 +79,9 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. Optional si
 | `mizo.js` | Points, levels and the Mizo character |
 | `sections.js` | Section layouts, illustrations, daily journey and reminders |
 | `adhkar.js`, `adh.js` | Adhkar texts and the counter |
+| `worship.js` | Hijri dates, fasting, night prayer and point bonuses |
+| `together.js` | Study rooms and leaderboards |
+| `i18n.js` | English translation layer |
 | `sync.js`, `firestore.rules` | Google sign-in, cross-device merge and access rules |
 | `visits.js` | Anonymous visit counter |
 | `background.js`, `me.js` | Background picker and contact card |
@@ -90,7 +98,7 @@ Then open `http://localhost:8000`.
 
 ## Privacy
 
-Signing in is optional. The site keeps an anonymous visit count (a number that goes up by one, with nothing about the visitor) and uses no other analytics. Without an account, tasks, notes and progress stay in the visitor's own browser. After signing in with Google, the same data is also stored in Cloud Firestore, where the security rules let each user reach only their own document. Signing out clears the device, and the account and its data can be deleted from the account window. Other outside services are used only to load content such as Quran text, recitations, prayer times, fonts and images.
+Signing in is optional. The site keeps an anonymous visit count (a number that goes up by one, with nothing about the visitor) and uses no other analytics. Without an account, tasks, notes and progress stay in the visitor's own browser. After signing in with Google, the same data is also stored in Cloud Firestore, where the security rules let each user reach only their own document. Study rooms share a nickname and timer status with the people in the room. The leaderboard, for those who join it, shares a nickname and point totals with signed-in users. Signing out clears the device, and the account and its data can be deleted from the account window. Other outside services are used only to load content such as Quran text, recitations, prayer times, fonts and images.
 
 ## Sources
 

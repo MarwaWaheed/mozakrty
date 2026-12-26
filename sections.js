@@ -75,7 +75,7 @@ function renderTiles() {
 function openSec(p, id, quiet) {
   const ch = CUR[p] !== id; CUR[p] = id; $$(`#${p} .sec`).forEach(s => s.hidden = s.dataset.sec !== id); renderTiles();
   document.body.dataset.sec = id; const b = $(`#${p} .banner`); if (ch && b) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
-  if (id !== 'mushaf') $('#sheet').hidden = true; if (!quiet) say(SECS[p][id][4](), 'wave'); else if (p !== 'today' && S.g != null) say(SECS[p][id][4](), 'wave');
+  if (id !== 'mushaf') $('#sheet').hidden = true; if (id === 'board') renderBoard(); if (id === 'room') renderRoom(); if (!quiet) say(SECS[p][id][4](), 'wave'); else if (p !== 'today' && S.g != null) say(SECS[p][id][4](), 'wave');
 }
 ACT.sec = d => { const [p, id] = d.v.split(':'); openSec(p, id); };
 ACT.goto = d => {
@@ -99,8 +99,8 @@ ACT.dhikr = d => {
 };
 
 /* ---------- تذكيرات ميزو ---------- */
-const AUTO = [['pray', 'قبل كل صلاة بعشر دقايق'], ['rev', 'المراجعات والكروت، الساعة ٥ العصر'], ['ward', 'ورد القرآن، الساعة ٩ بالليل'], ['adh', 'أذكار الصباح، والمساء بعد العصر'], ['sunna', 'سورة الكهف يوم الجمعة، وصيام الاتنين والخميس'], ['water', 'شرب المية كل ساعة']];
-S.rem = S.rem || []; S.auto = S.auto || { pray: true, rev: true, ward: true, water: false }; S.ad = S.ad || {}; if (S.auto.sunna == null) S.auto.sunna = true; if (S.auto.adh == null) S.auto.adh = true;
+const AUTO = [['pray', 'قبل كل صلاة بعشر دقايق'], ['rev', 'المراجعات والكروت، الساعة ٥ العصر'], ['ward', 'ورد القرآن، الساعة ٩ بالليل'], ['adh', 'أذكار الصباح، والمساء بعد العصر'], ['sunna', 'الكهف يوم الجمعة، وصيام الاتنين والخميس والأيام البيض'], ['qiyam', 'قيام الليل، الساعة ١٠ بالليل'], ['water', 'شرب المية كل ساعة']];
+S.rem = S.rem || []; S.auto = S.auto || { pray: true, rev: true, ward: true, water: false }; S.ad = S.ad || {}; if (S.auto.sunna == null) S.auto.sunna = true; if (S.auto.adh == null) S.auto.adh = true; if (S.auto.qiyam == null) S.auto.qiyam = true;
 const t12 = t => { const [h, m] = t.split(':'); return arT(`${h % 12 || 12}:${m}`) + (h < 12 ? ' ص' : ' م'); };
 FORM.rem = f => { S.rem.push({ id: fresh, t: f.t, at: f.at, daily: !!f.daily, due: f.at > now5() ? key() : addDays(key(), 1) }); say(`تمام، هفكرك ${f.at > now5() ? 'النهارده' : 'بكرة'} الساعة ${t12(f.at)}.`, 'happy'); };
 function renderRem() {
@@ -126,6 +126,8 @@ function nextRem() {
   if (S.auto.adh && S.prayers && n >= S.prayers.t.Asr && n < '21:00' && !ad('masaa') && !S.ev[`sn:${k}:masaa`]) return { auto: 'masaa', t: 'وقت أذكار المساء.', go: ['نبدأ', 'adh:masaa'] };
   const wd = new Date().getDay();
   if (S.auto.sunna && wd === 5 && n >= '10:00' && !ad('kahf') && !S.ev[`sn:${k}:kahf`]) return { auto: 'kahf', t: 'النهارده الجمعة. نقرا سورة الكهف؟', go: ['السنن', 'quran:sunan'] };
+  if (S.auto.sunna && n >= '20:00' && !ad('white') && isWhite(hij(addDays(k, 1))) && !isWhite(hij(k))) return { auto: 'white', t: 'بكرة أول الأيام البيض. ننوي الصيام؟', go: ['الصيام', 'quran:fast'] };
+  if (S.auto.qiyam && n >= '22:00' && !ad('qiyam') && !qyDid(k)) return { auto: 'qiyam', t: 'ركعتين قبل النوم، ونكمل السلسلة؟', go: ['قيام الليل', 'quran:qiyam'] };
   if (S.auto.sunna && (wd === 0 || wd === 3) && n >= '20:00' && !ad('siyam')) return { auto: 'siyam', t: `بكرة ${DAYS[wd + 1]}، يوم صيام لمن استطاع.` };
   if (S.auto.water && Date.now() - water > 36e5) return { auto: 'water', t: `وقت كوباية مية${nm()}!` };
   return null;
@@ -136,7 +138,7 @@ function remTick() {
   if (r.auto) { S.ad = { ...Object.fromEntries(Object.entries(S.ad).filter(([, d]) => d === key())), [r.auto]: key() }; if (r.auto === 'water') { water = Date.now(); delete S.ad.water; } save(); }
   const p = $('#remPop'); p.innerHTML = `<div class="mizo" data-m="${r.auto === 'water' ? 'tea' : 'wave'}">${MIZO}</div><div class="rb"><small>${r.auto ? 'ميزو بيفكرك' : `تذكير ${t12(r.at)}`}</small><p>${esc(r.t)}</p><button data-act="remDone">${r.go ? 'تمام' : 'تم'}</button>${r.go ? `<button class="alt" data-act="remGo">${r.go[0]}</button>` : ''}${r.auto ? '' : '<button class="alt" data-act="remSnooze">بعد ١٠ دقايق</button>'}</div>`;
   p.hidden = false; chime();
-  if (document.hidden && window.Notification && Notification.permission === 'granted') try { const N = new Notification('ميزو بيفكرك', { body: r.t }); N.onclick = () => { focus(); N.close(); }; } catch { }
+  if (document.hidden && window.Notification && Notification.permission === 'granted') try { const N = new Notification(EN ? 'Mizo' : 'ميزو بيفكرك', { body: EN ? tr(r.t) ?? r.t : r.t }); N.onclick = () => { focus(); N.close(); }; } catch { }
 }
 function closeRem(sn) {
   const r = showing; showing = null; $('#remPop').hidden = true; if (!r || r.auto) return;

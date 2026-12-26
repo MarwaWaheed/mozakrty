@@ -6,7 +6,7 @@ const FB = { apiKey: 'AIzaSyBFScxhiQtQ9xA5yf1WY4u6QbXcA95d5tY', authDomain: 'moz
 const OWNER = 'ccXqKEkITFUpUuGbiA3kBFqKcmS2';
 const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/firebase-', HOME = 'https://mozakrty-mizoo.web.app/';
 /* اللي بيتحفظ على الحساب. التايمر والخلفية والوضع الليلي بيفضلوا خاصين بكل جهاز */
-const KEYS = ['name', 'g', 'city', 'focus', 'brk', 'tsubj', 'tasks', 'subjects', 'exams', 'lessons', 'cards', 'notes', 'log', 'pages', 'dhikr', 'adh', 'wardGoal', 'last', 'reciter', 'size', 'ev', 'sunan', 'rem', 'auto'];
+const KEYS = ['name', 'g', 'city', 'focus', 'brk', 'tsubj', 'tasks', 'subjects', 'exams', 'lessons', 'cards', 'notes', 'log', 'pages', 'dhikr', 'adh', 'wardGoal', 'last', 'reciter', 'size', 'ev', 'sunan', 'rem', 'auto', 'qy', 'hadj', 'nick', 'board'];
 
 /* ---------- دمج ثلاثي: الأصل المشترك، ونسخة الجهاز، ونسخة الحساب ---------- */
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -78,10 +78,11 @@ const myDoc = () => fb.F.doc(fb.db, 'users', acUser.uid);
 async function onUser(u) {
   acUser = u; if (!u) { cloud = null; return setSt('off'); }
   /* حساب تاني على نفس الجهاز: بيانات الحساب اللي قبله ما تختلطش بيه */
-  if (meta && meta.uid !== u.uid) { applyData({ ...blank(), sunan: [], rem: [] }); setMeta({ uid: u.uid, base: pick() }); }
+  if (meta && meta.uid !== u.uid) { applyData({ ...blank(), sunan: [], rem: [], qy: {}, hadj: 0, nick: '', board: { on: false } }); setMeta({ uid: u.uid, base: pick() }); }
   cloud = f => fb.F.runTransaction(fb.db, async tx => { const ref = myDoc(), s = await tx.get(ref), out = f(s.exists() ? JSON.parse(s.data().data) : null); if (out) tx.set(ref, { data: JSON.stringify(out), at: Date.now() }); });
   if (window.onAcct) window.onAcct();
-  await syncNow();
+  await syncNow(); renderRoom(); if (CUR.together === 'board' && !$('#together').hidden) renderBoard();
+  const rc = sessionStorage.getItem('ghars_room'); if (rc && !room) enterRoom(rc); if (S.board.on) window.boardDirty();
 }
 const AUTH_ERR = { 'auth/operation-not-allowed': 'التسجيل بجوجل لسه مش متفعل.', 'auth/configuration-not-found': 'التسجيل بجوجل لسه مش متفعل.', 'auth/popup-blocked': 'المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة وجرب تاني.', 'auth/network-request-failed': 'النت فاصل. نجرب تاني بعد شوية.' };
 ACT.acIn = async () => {
@@ -93,11 +94,11 @@ async function wipeLocal() { localStorage.removeItem('ghars'); setMeta(null); aw
 let sure = '';
 ACT.acOut = async () => {
   if (sure !== 'out') { sure = 'out'; return drawAcct(); }
-  sure = ''; await syncNow(); if (acState !== 'ok') return; await fb.U.signOut(fb.auth); await wipeLocal();
+  sure = ''; await syncNow(); if (acState !== 'ok') return; await leaveRoom(); await fb.U.signOut(fb.auth); await wipeLocal();
 };
 ACT.acDel = async () => {
   if (sure !== 'del') { sure = 'del'; return drawAcct(); } sure = '';
-  try { const u = fb.auth.currentUser; await fb.U.reauthenticateWithPopup(u, new fb.U.GoogleAuthProvider()); await fb.F.deleteDoc(myDoc()); cloud = null; await fb.U.deleteUser(u); setMeta(null); toast('الحساب وبياناته اتمسحوا من السحابة. نسخة الجهاز ده لسه موجودة'); }
+  try { const u = fb.auth.currentUser; await fb.U.reauthenticateWithPopup(u, new fb.U.GoogleAuthProvider()); await leaveRoom(); await window.wipeBoard(); S.board = { on: false }; await fb.F.deleteDoc(myDoc()); cloud = null; save(); await fb.U.deleteUser(u); setMeta(null); toast('الحساب وبياناته اتمسحوا من السحابة. نسخة الجهاز ده لسه موجودة'); }
   catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code)) setSt(acState, 'المسح ما كملش. نجرب تاني.'); }
 };
 ACT.acNo = () => { sure = ''; drawAcct(); };

@@ -23,9 +23,11 @@
     <button data-act="tab" data-v="today">الرئيسية</button>
     <button data-act="tab" data-v="study">دراستي</button>
     <button data-act="tab" data-v="quran">عبادتي</button>
+    <button data-act="tab" data-v="together">سوا</button>
   </nav>
   <button id="pts" data-act="goto" data-v="today:points"><i></i><b></b></button>
   <button id="acct" data-act="account"></button>
+  <button id="langBtn" data-act="lang"></button>
   <button class="icon" data-act="theme" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">
     <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
   </button>
@@ -40,6 +42,7 @@
       <div id="lvl"></div>
       <div class="timer">
         <p id="hello"></p>
+        <p class="dates"></p>
         <p id="tmode"></p>
         <div id="clock" role="timer"></div>
         <div id="tprog" aria-hidden="true"><i></i></div>
@@ -112,13 +115,15 @@
   </section>
 
   <section id="quran" hidden>
-    <h1>عبادتي</h1>
+    <div class="h1r"><h1>عبادتي</h1><p class="dates"></p></div>
     <div class="tiles"></div>
     <div class="banner"><div class="bt"><h2></h2><p></p></div><div class="art" id="ba-quran"></div></div>
     <div class="sec worship" data-sec="pray" id="prSec">
       <div class="split"><p class="hint">بعد كل صلاة، ضغطة عليها بـ١٠ نقط.</p><select id="city" data-ch="city" aria-label="المدينة"></select></div>
       <div class="prbox"></div>
     </div>
+    <div class="sec" data-sec="qiyam" hidden><div id="qiyam"></div></div>
+    <div class="sec" data-sec="fast" hidden><div id="fast"></div></div>
     <div class="sec" data-sec="sunan" hidden>
       <div id="sunan"></div>
       <form data-form="sunna" class="row"><input name="t" required maxlength="80" placeholder="سنّة أو عادة تانية" aria-label="سنة جديدة"><button>إضافة</button></form>
@@ -143,6 +148,13 @@
     </div>
     </div>
   </section>
+  <section id="together" hidden>
+    <h1>سوا</h1>
+    <div class="tiles"></div>
+    <div class="banner"><div class="bt"><h2></h2><p></p></div><div class="art" id="ba-together"></div></div>
+    <div class="sec" data-sec="room"><div id="roomBox"></div></div>
+    <div class="sec" data-sec="board" hidden><div id="boardBox"></div></div>
+  </section>
 </main>
 
 <footer class="ft"><button id="meBtn" data-act="me"></button></footer>
@@ -159,6 +171,7 @@
 <dialog id="bgDlg" aria-label="خلفية الرئيسية"></dialog>
 <canvas id="fx" aria-hidden="true"></canvas>
 <audio id="au"></audio>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="mizo.js"></script>
 <script src="sections.js"></script>
@@ -167,6 +180,8 @@
 <script src="adhkar.js"></script>
 <script src="adh.js"></script>
 <script src="me.js"></script>
+<script src="worship.js"></script>
+<script src="together.js"></script>
 <script src="scene.js"></script>
 <script src="sync.js"></script>
 <script src="visits.js"></script>
