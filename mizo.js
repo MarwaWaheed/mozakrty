@@ -6,7 +6,7 @@ if (!S.ev) { S.ev = {}; S.log.forEach((l, i) => S.ev['foc:old' + i] = [l.d, l.mi
 const total = () => Object.values(S.ev).reduce((a, e) => a + e[1], 0);
 const start = n => 50 * n * (n - 1);
 const level = p => { let n = 1; while (p >= start(n + 1)) n++; return n; };
-const SRC = [['المذاكرة', 'نقطة على كل دقيقة، و١٠ على الدقيقة من الفجر للضهر', ['foc']], ['الصلاة', '١٠ على كل صلاة، و٥ زيادة في أول نص ساعة، و٢٠ لما الخمسة يكملوا', ['pr', 'prall', 'prb']], ['قيام الليل والصيام', '٢٠ على كل ليلة أو يوم', ['qy', 'fast']], ['القرآن والأذكار والسنن', '٥ على كل صفحة أو ذكر كامل أو سنّة', ['pg', 'dh', 'sn']], ['المهام والمراجعة', '٥ على كل مهمة أو درس، و٢ على كل كارت', ['task', 'ex', 'rev', 'card']]];
+const SRC = [['المذاكرة', 'نقطة على كل دقيقة، و10 على الدقيقة من الفجر للضهر', ['foc']], ['الصلاة', '10 على كل صلاة، و5 زيادة في أول نص ساعة، و20 لما الخمسة يكملوا', ['pr', 'prall', 'prb']], ['قيام الليل والصيام', '20 على كل ليلة أو يوم', ['qy', 'fast']], ['القرآن والأذكار والسنن', '5 على كل صفحة أو ذكر كامل أو سنّة', ['pg', 'dh', 'sn']], ['المهام والمراجعة', '5 على كل مهمة أو درس، و2 على كل كارت', ['task', 'ex', 'rev', 'card']]];
 let shown = total(), lastXY = null;
 document.addEventListener('pointerdown', e => lastXY = [e.clientX, e.clientY], true);
 function award(k, pts, day = key()) {
@@ -34,14 +34,14 @@ function score() {
   if (calm || from === t || document.hidden) put(t); else (function f() { const p = Math.min(1, (performance.now() - t0) / 700); put(Math.round(from + (t - from) * p)); if (p < 1) cnt = requestAnimationFrame(f); })();
   $('#lvl').innerHTML = `<small>المستوى ${ar(n)}</small><b>${LV[Math.min(n, LV.length) - 1]}</b><div class="bar"><i style="width:${(t - a) / (b - a) * 100}%"></i></div><small>فاضل ${ar(b - t)} نقطة على المستوى الجاي</small>`;
   const today = Object.entries(S.ev).filter(([, e]) => e[0] === key()), sum = L => L.reduce((s, [, e]) => s + e[1], 0), all = sum(today);
-  $('#points').innerHTML = `<div class="day"><b>${ar(all)}</b><span>${all >= 100 ? 'هدف النهارده اكتمل' : `من ١٠٠، هدف النهارده`}</span></div><div class="bar big"><i style="width:${Math.min(100, all)}%"></i></div>` + SRC.map(([nme, how, ks]) => `<div class="src"><span>${nme}<small>${how}</small></span><b>${ar(sum(today.filter(([k]) => ks.includes(k.split(':')[0]))))}</b></div>`).join('') + `<button class="quiet" data-act="rename">تغيير الاسم وطريقة الكلام</button>`;
+  $('#points').innerHTML = `<div class="day"><b>${ar(all)}</b><span>${all >= 100 ? 'هدف النهارده اكتمل' : `من 100، هدف النهارده`}</span></div><div class="bar big"><i style="width:${Math.min(100, all)}%"></i></div>` + SRC.map(([nme, how, ks]) => `<div class="src"><span>${nme}<small>${how}</small></span><b>${ar(sum(today.filter(([k]) => ks.includes(k.split(':')[0]))))}</b></div>`).join('') + `<button class="quiet" data-act="rename">تغيير الاسم وطريقة الكلام</button>`;
 }
 /* الصلاة */
 function pray(k, name) {
   const id = `pr:${key()}:${k}`, all = `prall:${key()}`;
   if (S.ev[id]) { unaward(id); unaward(all); } else {
     award(id, 10); const five = PR.every(([x]) => S.ev[`pr:${key()}:${x}`]);
-    if (five) { setTimeout(() => award(all, 20), 700); petals(50); say(`الخمس صلوات كملوا النهارده، ما شاء الله${nm()}!`, 'happy'); } else say(`تقبل الله صلاة ${name}. +١٠ نقط`, 'happy');
+    if (five) { setTimeout(() => award(all, 20), 700); petals(50); say(`الخمس صلوات كملوا النهارده، ما شاء الله${nm()}!`, 'happy'); } else say(`تقبل الله صلاة ${name}. +10 نقط`, 'happy');
   }
   renderPrayers();
 }
@@ -84,7 +84,7 @@ document.addEventListener('submit', e => { if (e.target.dataset.mz !== 'name') r
 function tips() {
   const k = key(), T = [], due = S.lessons.filter(l => l.due <= k).length, cards = S.cards.filter(c => c.due <= k).length, left = S.tasks.filter(t => !t.done);
   if (S.timer.ends) return S.timer.mode === 'focus' ? [['أنا بقرأ جنبك. فاضل ' + ar(Math.ceil(left_() / 6e4)) + ' دقيقة.', 'study'], [g('ركز', 'ركزي') + ' في حاجة واحدة بس، والباقي بعدين.', 'study'], [g('سيب', 'سيبي') + ' الموبايل بعيد شوية، أنا مراقب الوقت.', 'study']] : [[g('اشرب', 'اشربي') + ' مية و' + g('اتحرك', 'اتحركي') + ' شوية.', 'tea'], ['الراحة جزء من المذاكرة.', 'tea']];
-  if (S.prayers) { const n = now5(), miss = PR.filter(([p]) => S.prayers.t[p] <= n && !S.ev[`pr:${k}:${p}`]); if (miss.length) { const m = miss.at(-1); T.push([`لو صليت${g('', 'ي')} ${m[1]}، ${g('علّم', 'علّمي')} عليها و${g('خد', 'خدي')} ١٠ نقط.`, 'wave', ['الصلوات', 'goto', 'quran:prSec']]); } }
+  if (S.prayers) { const n = now5(), miss = PR.filter(([p]) => S.prayers.t[p] <= n && !S.ev[`pr:${k}:${p}`]); if (miss.length) { const m = miss.at(-1); T.push([`لو صليت${g('', 'ي')} ${m[1]}، ${g('علّم', 'علّمي')} عليها و${g('خد', 'خدي')} 10 نقط.`, 'wave', ['الصلوات', 'goto', 'quran:prSec']]); } }
   const ex = S.exams.filter(e => diff(e.d) >= 0 && e.done < e.n).sort((a, b) => a.d < b.d ? -1 : 1)[0];
   if (ex) { const d = diff(ex.d), r = ex.n - ex.done; T.push([`${ex.t} ${d ? 'بعد ' + daysTxt(d) : 'النهارده'}، وفاضل ${lessons(r)}. هدفنا النهارده ${lessons(d ? Math.ceil(r / d) : r)}.`, 'wave', ['الامتحانات', 'goto', 'study:exams']]); }
   if (due) T.push([`عندنا ${lessons(due)} للمراجعة النهارده.`, 'wave', ['يلا نراجع', 'goto', 'study:due']]);

@@ -49,7 +49,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && tadOn) tad
 
 /* ---------- السنن اليومية ---------- */
 const SUNAN = [
-  ['السنن الرواتب', '١٢ ركعة في اليوم', [['f', 'ركعتين قبل الفجر'], ['z1', '٤ ركعات قبل الظهر'], ['z2', 'ركعتين بعد الظهر'], ['m', 'ركعتين بعد المغرب'], ['i', 'ركعتين بعد العشاء']]],
+  ['السنن الرواتب', '12 ركعة في اليوم', [['f', 'ركعتين قبل الفجر'], ['z1', '4 ركعات قبل الظهر'], ['z2', 'ركعتين بعد الظهر'], ['m', 'ركعتين بعد المغرب'], ['i', 'ركعتين بعد العشاء']]],
   ['صلوات تانية', 'وقت الضحى وبالليل', [['duha', 'صلاة الضحى'], ['witr', 'الوتر']]],
   ['كل يوم', 'خفيفة وأثرها كبير', [['sabah', 'أذكار الصباح', 'adh'], ['masaa', 'أذكار المساء', 'adh'], ['kursi', 'آية الكرسي بعد الصلوات', [2, 255]], ['siwak', 'السواك'], ['duaa', 'دعاء من القلب'], ['sadaqa', 'صدقة، ولو بابتسامة'], ['mulk', 'سورة الملك قبل النوم', [67, 1]], ['nawm', 'أذكار النوم', 'adh']]]
 ];
@@ -67,7 +67,7 @@ ACT.sn = (d, el) => {
   const k = snKey(d.v), on = !S.ev[k]; if (on) award(k, 5); else unaward(k);
   el.closest('.sn').classList.toggle('done', on); el.setAttribute('aria-pressed', on); renderTiles(); if (!on) return;
   const n = snN(), all = snAll().length, r = ['f', 'z1', 'z2', 'm', 'i']; if (n === all) petals(90);
-  say(n === all ? `كل سنن النهارده! ما شاء الله${nm()}.` : r.includes(d.v) && r.every(x => S.ev[snKey(x)]) ? 'السنن الرواتب كملت، ١٢ ركعة. تقبل الله!' : 'تقبل الله. القليل الدايم أحسن من الكتير المنقطع.', 'happy');
+  say(n === all ? `كل سنن النهارده! ما شاء الله${nm()}.` : r.includes(d.v) && r.every(x => S.ev[snKey(x)]) ? 'السنن الرواتب كملت، 12 ركعة. تقبل الله!' : 'تقبل الله. القليل الدايم أحسن من الكتير المنقطع.', 'happy');
 };
 ACT.openAt = async d => { const [s, a] = d.v.split(':').map(Number); openSec('quran', 'mushaf', true); if (!LIST.length) await initQuran(); await openSurah(s, a > 1 ? a : 0); if (a === 1) toReader(); };
 FORM.sunna = f => { (S.sunan = S.sunan || []).push({ id: fresh, t: f.t }); };

@@ -31,7 +31,7 @@ const SECS = {
     rem: ['التذكيرات', '#6a4a98', () => S.rem.length, null, () => `${g('قول', 'قولي')} لي على الميعاد، وأنا أفكرك.`]
   },
   study: {
-    tasks: ['المهام', '#1f6b57', () => taskN(), () => taskN() ? `باقي ${many(taskN(), 'مهمة واحدة', 'مهمتين', 'مهام').replace(/(\S+ مهمة) واحدة/, (m, x) => /\d|[٠-٩]/.test(x) ? x : m)}` : S.tasks.length ? 'كله خلص النهارده' : 'خطوات صغيرة لليوم', () => taskN() ? 'نبدأ بأصغر مهمة، والباقي هييجي وراها.' : 'مهمة صغيرة واحدة تكفي عشان نبدأ.'],
+    tasks: ['المهام', '#1f6b57', () => taskN(), () => taskN() ? `باقي ${many(taskN(), 'مهمة واحدة', 'مهمتين', 'مهام').replace(/(\S+ مهمة) واحدة/, (m, x) => /\d/.test(x) ? x : m)}` : S.tasks.length ? 'كله خلص النهارده' : 'خطوات صغيرة لليوم', () => taskN() ? 'نبدأ بأصغر مهمة، والباقي هييجي وراها.' : 'مهمة صغيرة واحدة تكفي عشان نبدأ.'],
     subjects: ['المواد', '#3b5fa8', () => S.subjects.length, () => { const t = S.subjects.filter(s => s.days.includes(new Date().getDay())); return t.length ? 'النهارده: ' + t.map(s => s.t).join('، ') : 'أيام كل مادة وملاحظاتها'; }, () => `لو ${g('حددت', 'حددتي')} أيام كل مادة، هقولك كل يوم نذاكر إيه.`],
     exams: ['الامتحانات', '#a03a55', () => S.exams.filter(e => diff(e.d) >= 0).length, () => { const e = nextExam(), d = e && diff(e.d); return e ? `${e.t} ${d ? 'بعد ' + daysTxt(d) : 'النهارده'}` : 'المواعيد وتقسيم المنهج'; }, () => { const e = nextExam(); if (!e) return `${g('اكتب', 'اكتبي')} الميعاد وعدد الدروس، وأنا أقسم المنهج.`; const r = e.n - e.done, d = diff(e.d); return r > 0 ? `عشان ${e.t}: ${lessons(d ? Math.ceil(r / d) : r)} النهارده.` : `منهج ${e.t} خلص! فاضل نراجع بس.`; }],
     review: ['المراجعة', '#6a4a98', () => dueN(), () => dueN() ? `${lessons(dueN())} للمراجعة النهارده` : 'المعلومة بتثبت بالتكرار', () => dueN() ? 'المراجعة في ميعادها بتوفر مذاكرة كتير بعدين.' : 'مفيش مراجعات دلوقتي. أي درس جديد نضيفه هفكرك بيه.'],
@@ -39,7 +39,7 @@ const SECS = {
     notes: ['النوت', '#1c7488', () => S.notes.length, () => S.notes.length ? `${ar(S.notes.length)} نوت محفوظة` : 'مساحة للأفكار والقوانين', () => 'أي فكرة تيجي وقت المذاكرة، نكتبها هنا ونكمل تركيز.']
   },
   quran: {
-    pray: ['الصلاة', '#23375f', () => prDone() + ' من 5', () => prDone() === 5 ? 'الخمس صلوات كملوا، تقبل الله' : `${ar(prDone())} من ٥ النهارده`, () => prDone() === 5 ? 'تقبل الله. يوم جميل!' : 'هفكرك قبل كل صلاة بعشر دقايق.'],
+    pray: ['الصلاة', '#23375f', () => prDone() + ' من 5', () => prDone() === 5 ? 'الخمس صلوات كملوا، تقبل الله' : `${ar(prDone())} من 5 النهارده`, () => prDone() === 5 ? 'تقبل الله. يوم جميل!' : 'هفكرك قبل كل صلاة بعشر دقايق.'],
     dhikr: ['الأذكار', '#256355', () => dhN() + ' من ' + DH.length, () => `${ar(dhN())} من ${ar(DH.length)} كملوا النهارده`, () => 'كل ضغطة على السبحة بحبة.'],
     mushaf: ['القرآن', '#6b4a26', () => pagesN() + ' من ' + S.wardGoal, () => pagesN() >= S.wardGoal ? 'ورد النهارده كمل، تقبل الله' : `الورد: ${ar(pagesN())} من ${many(S.wardGoal, 'صفحة', 'صفحتين', 'صفحات')}`, () => pagesN() >= S.wardGoal ? 'الورد كمل، تقبل الله.' : 'صفحة بعد صفحة، والورد يخلص.']
   }
@@ -52,7 +52,7 @@ function initSecs() {
 /* رحلة النهارده: خمس محطات، والبذرة واقفة عند أول محطة لسه */
 function stops() {
   const k = key(), min = S.log.filter(l => l.d === k).reduce((a, l) => a + l.min, 0), goal = S.focus * 2, T = S.tasks.filter(t => t.d === k || !t.done), dn = T.filter(t => t.done).length, rv = Object.keys(S.ev).filter(e => e.startsWith('rev:') && e.endsWith(k)).length, du = dueN();
-  return [['focus', 'تركيز', min / goal, `${ar(min)} من ${ar(goal)} د`, 'goto', 'today:scene'], ['pray', 'الصلاة', prDone() / 5, `${ar(prDone())} من ٥`, 'goto', 'quran:prSec'], ['mushaf', 'الورد', pagesN() / S.wardGoal, `${ar(pagesN())} من ${ar(S.wardGoal)} ص`, 'goto', 'quran:ward'],
+  return [['focus', 'تركيز', min / goal, `${ar(min)} من ${ar(goal)} د`, 'goto', 'today:scene'], ['pray', 'الصلاة', prDone() / 5, `${ar(prDone())} من 5`, 'goto', 'quran:prSec'], ['mushaf', 'الورد', pagesN() / S.wardGoal, `${ar(pagesN())} من ${ar(S.wardGoal)} ص`, 'goto', 'quran:ward'],
     ['tasks', 'المهام', T.length ? dn / T.length : 0, T.length ? `${ar(dn)} من ${ar(T.length)}` : 'نضيف مهمة', 'goto', 'study:tasks'], ['review', 'المراجعة', du ? rv / (rv + du) : 1, du ? `باقي ${ar(du)}` : 'مفيش باقي', 'goto', 'study:due']];
 }
 let doneBefore = null;
@@ -62,7 +62,7 @@ function renderPath() {
   $$('#trail .stop').forEach((b, i) => { b.style.setProperty('--p', Math.min(1, L[i][2]) * 360 + 'deg'); b.classList.toggle('ok', L[i][2] >= 1); b.querySelector('small').textContent = L[i][3]; });
   let at = L.findIndex(s => s[2] < 1); if (at < 0) at = 4;
   const w = $('#trail .walker'); w.style.setProperty('--i', at); w.classList.toggle('low', at % 2 === 1); $('#trail .r2').style.strokeDasharray = `${at / 4} 1`;
-  $('#jp').textContent = n === 5 ? `الرحلة كملت! ${g('شاطر', 'شاطرة')}${nm()}!` : `${ar(n)} من ٥ محطات`;
+  $('#jp').textContent = n === 5 ? `الرحلة كملت! ${g('شاطر', 'شاطرة')}${nm()}!` : `${ar(n)} من 5 محطات`;
   if (doneBefore !== null && doneBefore < 5 && n === 5) { petals(120); say(`خمس محطات كملوا النهارده! ${g('شاطر', 'شاطرة')}${nm()}!`, 'happy'); } doneBefore = n;
 }
 function renderTiles() {
@@ -99,9 +99,9 @@ ACT.dhikr = d => {
 };
 
 /* ---------- تذكيرات ميزو ---------- */
-const AUTO = [['pray', 'قبل كل صلاة بعشر دقايق'], ['rev', 'المراجعات والكروت، الساعة ٥ العصر'], ['ward', 'ورد القرآن، الساعة ٩ بالليل'], ['adh', 'أذكار الصباح، والمساء بعد العصر'], ['sunna', 'الكهف يوم الجمعة، وصيام الاتنين والخميس والأيام البيض'], ['qiyam', 'قيام الليل، الساعة ١٠ بالليل'], ['water', 'شرب المية كل ساعة']];
+const AUTO = [['pray', 'قبل كل صلاة بعشر دقايق'], ['rev', 'المراجعات والكروت، الساعة 5 العصر'], ['ward', 'ورد القرآن، الساعة 9 بالليل'], ['adh', 'أذكار الصباح، والمساء بعد العصر'], ['sunna', 'الكهف يوم الجمعة، وصيام الاتنين والخميس والأيام البيض'], ['qiyam', 'قيام الليل، الساعة 10 بالليل'], ['water', 'شرب المية كل ساعة']];
 S.rem = S.rem || []; S.auto = S.auto || { pray: true, rev: true, ward: true, water: false }; S.ad = S.ad || {}; if (S.auto.sunna == null) S.auto.sunna = true; if (S.auto.adh == null) S.auto.adh = true; if (S.auto.qiyam == null) S.auto.qiyam = true;
-const t12 = t => { const [h, m] = t.split(':'); return arT(`${h % 12 || 12}:${m}`) + (h < 12 ? ' ص' : ' م'); };
+const t12 = t => { const [h, m] = t.split(':'); return arT(`${h % 12 || 12}:${m}`) + (h < 12 ? ' AM' : ' PM'); };
 FORM.rem = f => { S.rem.push({ id: fresh, t: f.t, at: f.at, daily: !!f.daily, due: f.at > now5() ? key() : addDays(key(), 1) }); say(`تمام، هفكرك ${f.at > now5() ? 'النهارده' : 'بكرة'} الساعة ${t12(f.at)}.`, 'happy'); };
 function renderRem() {
   $('#rems').innerHTML = [...S.rem].sort((a, b) => a.at < b.at ? -1 : 1).map(r => `<li class="${fresh === r.id ? 'new' : ''}"><b class="at">${t12(r.at)}</b><span>${esc(r.t)}<small>${r.daily ? 'كل يوم' : r.due > key() ? 'بكرة' : 'النهارده'}</small></span><button class="quiet" data-act="del" data-v="rem" data-id="${r.id}">مسح</button></li>`).join('');
@@ -136,7 +136,7 @@ function remTick() {
   if (Date.now() - lastChk < 3000) return; lastChk = Date.now(); if (showing || S.g == null || asking && !$("#today").hidden || $('#rest').open) return;
   const r = nextRem(); if (!r) return; showing = r;
   if (r.auto) { S.ad = { ...Object.fromEntries(Object.entries(S.ad).filter(([, d]) => d === key())), [r.auto]: key() }; if (r.auto === 'water') { water = Date.now(); delete S.ad.water; } save(); }
-  const p = $('#remPop'); p.innerHTML = `<div class="mizo" data-m="${r.auto === 'water' ? 'tea' : 'wave'}">${MIZO}</div><div class="rb"><small>${r.auto ? 'ميزو بيفكرك' : `تذكير ${t12(r.at)}`}</small><p>${esc(r.t)}</p><button data-act="remDone">${r.go ? 'تمام' : 'تم'}</button>${r.go ? `<button class="alt" data-act="remGo">${r.go[0]}</button>` : ''}${r.auto ? '' : '<button class="alt" data-act="remSnooze">بعد ١٠ دقايق</button>'}</div>`;
+  const p = $('#remPop'); p.innerHTML = `<div class="mizo" data-m="${r.auto === 'water' ? 'tea' : 'wave'}">${MIZO}</div><div class="rb"><small>${r.auto ? 'ميزو بيفكرك' : `تذكير ${t12(r.at)}`}</small><p>${esc(r.t)}</p><button data-act="remDone">${r.go ? 'تمام' : 'تم'}</button>${r.go ? `<button class="alt" data-act="remGo">${r.go[0]}</button>` : ''}${r.auto ? '' : '<button class="alt" data-act="remSnooze">بعد 10 دقايق</button>'}</div>`;
   p.hidden = false; chime();
   if (document.hidden && window.Notification && Notification.permission === 'granted') try { const N = new Notification(EN ? 'Mizo' : 'ميزو بيفكرك', { body: EN ? tr(r.t) ?? r.t : r.t }); N.onclick = () => { focus(); N.close(); }; } catch { }
 }

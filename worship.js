@@ -6,7 +6,7 @@ const GM = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 
 const hFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
 /* حسب تقويم أم القرى، مع فرق يوم يظبطه المستخدم حسب رؤية بلده */
 function hij(k) { const o = {}; for (const p of hFmt.formatToParts(new Date(addDays(k, S.hadj) + 'T12:00'))) o[p.type] = parseInt(p.value, 10); return { d: o.day, m: o.month, y: o.year }; }
-const gDate = k => { const d = new Date(k + 'T12:00'); return `${ar(d.getDate())} ${GM[d.getMonth()]} ${ar(d.getFullYear())}`; };
+const gDate = k => { const d = new Date(k + 'T12:00'); if (!EN) return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; return `${ar(d.getDate())} ${GM[d.getMonth()]} ${ar(d.getFullYear())}`; };
 const hDate = k => { const h = hij(k); return `${ar(h.d)} ${HM[h.m - 1]} ${ar(h.y)}`; };
 function renderDates() { const k = key(); $$('.dates').forEach(e => { e.innerHTML = `<span>${DAYS[new Date(k + 'T12:00').getDay()]}</span> <span>${gDate(k)}</span> <span>${hDate(k)}</span>`; }); }
 
@@ -40,7 +40,7 @@ function renderFast() {
   <div class="cal">${['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'].map(d => `<b>${d}</b>`).join('')}${'<span></span>'.repeat(pad)}${M.L.map(x => { const h = hij(x), no = noFast(h), wd = new Date(x + 'T12:00').getDay(), ok = fasted(x); return `<button data-act="fast" data-v="${x}" class="${isWhite(h) ? 'white' : ''} ${wd === 1 || wd === 4 ? 'mt' : ''} ${x === k ? 'now' : ''} ${ok ? 'ok' : ''}" ${no || (x > k && !ok) ? 'disabled' : ''} aria-pressed="${ok}" aria-label="صيام ${hDate(x)}"><strong>${ar(h.d)}</strong><small>${ar(+x.slice(8))}</small></button>`; }).join('')}</div>
   <div class="key"><span class="k1">الأيام البيض</span><span class="k2">الاثنين والخميس</span><span class="k3">صمناه</span></div>
   <p class="fact2">صمنا ${ar(W.filter(fasted).length)} من ${ar(W.length)} من الأيام البيض الشهر ده.</p>
-  <p class="hint">الأيام البيض هي ١٣ و١٤ و١٥ من كل شهر هجري. اليوم اللي نصومه نعلّم عليه بضغطة، وبـ٢٠ نقطة. العيدين وأيام التشريق مقفولين لأنهم لا يُصاموا.</p>
+  <p class="hint">الأيام البيض هي 13 و14 و15 من كل شهر هجري. اليوم اللي نصومه نعلّم عليه بضغطة، وبـ20 نقطة. العيدين وأيام التشريق مقفولين لأنهم لا يُصاموا.</p>
   <div class="split"><small class="hint">لو التاريخ الهجري مختلف في بلدك بيوم:</small><div class="stepb"><button class="alt" data-act="hadj" data-v="-1">−</button><b>${S.hadj > 0 ? '+' : ''}${ar(S.hadj)}</b><button class="alt" data-act="hadj" data-v="1">+</button></div></div>`;
 }
 ACT.hm = d => { hOff = Math.max(-12, Math.min(12, hOff + +d.v)); renderFast(); };
@@ -48,7 +48,7 @@ ACT.hadj = d => { S.hadj = Math.max(-2, Math.min(2, S.hadj + +d.v)); save(); ren
 ACT.fast = d => {
   const id = 'fast:' + d.v; if (S.ev[id]) unaward(id); else {
     award(id, 20, d.v); const { W, n } = whiteNow(), done = W.includes(d.v) && n === W.length; if (done) petals(90);
-    say(done ? `الأيام البيض كملت الشهر ده! تقبل الله${nm()}.` : 'تقبل الله الصيام. +٢٠ نقطة', 'happy');
+    say(done ? `الأيام البيض كملت الشهر ده! تقبل الله${nm()}.` : 'تقبل الله الصيام. +20 نقطة', 'happy');
   }
   renderFast(); renderTiles();
 };
@@ -82,7 +82,7 @@ async function qyCard() {
 function renderQiyam() {
   const N = night(), did = qyDid(N), st = qyStreak(), lt = lastThird(); if (did) rak = S.qy[N];
   $('#qiyam').innerHTML = `<div class="qtop"><div class="flame ${st ? 'on' : ''}"><svg viewBox="0 0 60 76" aria-hidden="true"><path class="f1" d="M30 2C34 20 56 30 54 50A24 24 0 0 1 6 50C6 38 14 32 16 20C22 26 24 30 25 34C31 26 32 14 30 2Z"/><path class="f2" d="M30 34C33 44 43 47 42 57A12 12 0 0 1 18 57C18 48 27 44 30 34Z"/></svg><b>${ar(st)}</b></div><div><h2>${st ? `${many(st, 'ليلة', 'ليلتين', 'ليالي')} ورا بعض` : 'أول ليلة تبدأ السلسلة'}</h2><p class="hint">أطول سلسلة: ${ar(qyBest())}</p><div class="nights">${[6, 5, 4, 3, 2, 1, 0].map(i => { const k = addDays(N, -i); return `<span class="${qyDid(k) ? 'on' : ''} ${i ? '' : 'tn1'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg><small>${DAYS[new Date(k + 'T12:00').getDay()]}</small></span>`; }).join('')}</div></div></div>
-  <div class="qdo"><div><b>${did ? 'تقبل الله قيامك' : late() ? 'قيام ليلة امبارح' : 'قيام الليلة'}</b><small>${lt ? `الثلث الأخير بيبدأ ${t12(lt)}` : ''}</small></div><div class="stepb"><button class="alt" data-act="rak" data-v="-2" aria-label="أقل" ${did ? 'disabled' : ''}>−</button><b>${many(rak, 'ركعة', 'ركعتين', 'ركعات')}</b><button class="alt" data-act="rak" data-v="2" aria-label="أكتر" ${did ? 'disabled' : ''}>+</button></div><button class="${did ? 'alt' : ''}" data-act="qyDo">${did ? 'إلغاء العلامة' : 'صليت، +٢٠'}</button></div>
+  <div class="qdo"><div><b>${did ? 'تقبل الله قيامك' : late() ? 'قيام ليلة امبارح' : 'قيام الليلة'}</b><small>${lt ? `الثلث الأخير بيبدأ ${t12(lt)}` : ''}</small></div><div class="stepb"><button class="alt" data-act="rak" data-v="-2" aria-label="أقل" ${did ? 'disabled' : ''}>−</button><b>${many(rak, 'ركعة', 'ركعتين', 'ركعات')}</b><button class="alt" data-act="rak" data-v="2" aria-label="أكتر" ${did ? 'disabled' : ''}>+</button></div><button class="${did ? 'alt' : ''}" data-act="qyDo">${did ? 'إلغاء العلامة' : 'صليت، +20'}</button></div>
   <button class="qycard" id="qycard" data-act="qyNext" aria-live="polite"></button>
   <h2>نبدأ إزاي؟</h2><ul class="tipl">${QTIPS.map(t => `<li>${t}</li>`).join('')}</ul>`;
   qyCard();
@@ -112,5 +112,5 @@ ART.fast = () => svg(`<rect x="34" y="26" width="132" height="116" rx="16" fill=
 }
 pray = (orig => function (k, name) {
   const id = `prb:${key()}:${k}`, was = S.ev[`pr:${key()}:${k}`], first = !was && onTime(k); orig(k, name);
-  if (was) unaward(id); else if (first) { setTimeout(() => award(id, BONUS), 500); if (prDone() < 5) say(`${name} في أول وقتها! ١٠ نقط و${ar(BONUS)} زيادة. تقبل الله${nm()}.`, 'happy'); }
+  if (was) unaward(id); else if (first) { setTimeout(() => award(id, BONUS), 500); if (prDone() < 5) say(`${name} في أول وقتها! 10 نقط و${ar(BONUS)} زيادة. تقبل الله${nm()}.`, 'happy'); }
 })(pray);

@@ -2,8 +2,8 @@
 /* ---------- أدوات ---------- */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const ar = n => Number(n).toLocaleString(EN ? 'en-US' : 'ar-EG', { useGrouping: false });
-const arT = s => EN ? s : s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const ar = n => Number(n).toLocaleString('en-US', { useGrouping: false });
+const arT = s => s;
 const key = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const addDays = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return key(d); };
 const diff = k => Math.round((new Date(k + 'T12:00') - new Date(key() + 'T12:00')) / 864e5);
@@ -112,7 +112,7 @@ let day = key(), ph0, alerted = '';
 function tick() {
   if (S.timer.ends && left() <= 0) return finish();
   const T = S.timer, t = mmss(left());
-  setClock(t); $('#scene').classList.toggle('run', !!T.ends); $('#tmode').textContent = T.mode === 'break' ? 'وقت الراحة' : T.ends ? 'وقت التركيز' : 'نبدأ؟'; if (T.mode === 'focus' && inBaraka()) $('#tmode').innerHTML = `<span>${T.ends ? 'وقت التركيز' : 'نبدأ؟'}</span> <span class="x10">الدقيقة بـ١٠ نقط لحد الضهر</span>`;
+  setClock(t); $('#scene').classList.toggle('run', !!T.ends); $('#tmode').textContent = T.mode === 'break' ? 'وقت الراحة' : T.ends ? 'وقت التركيز' : 'نبدأ؟'; if (T.mode === 'focus' && inBaraka()) $('#tmode').innerHTML = `<span>${T.ends ? 'وقت التركيز' : 'نبدأ؟'}</span> <span class="x10">الدقيقة بـ10 نقط لحد الضهر</span>`;
   $('#goBtn').textContent = T.ends ? 'استراحة سريعة' : T.left < T.dur ? g('كمل', 'كملي') : g('ابدأ', 'ابدئي');
   document.title = T.ends ? `${t} · ${EN ? 'Mozakrty' : 'مذاكرتي'}` : EN ? 'Mozakrty' : 'مذاكرتي'; const b = $('#rest .breath'); if (b) b.textContent = t;
   moveOrb();
@@ -175,7 +175,7 @@ function streak() { let k = key(), n = 0; if (!active(k)) k = addDays(k, -1); wh
 function examHtml(e, full) {
   const d = diff(e.d), rem = e.n - e.done, per = d > 0 ? Math.ceil(rem / d) : rem;
   const msg = rem <= 0 ? 'المنهج خلص، وفاضل المراجعة' : d < 0 ? 'الامتحان عدى' : d === 0 ? `فاضل ${lessons(rem)}` : `${lessons(per)} كل يوم والمنهج يخلص في الميعاد`;
-  return `<div class="exam ${fresh === e.id ? 'new' : ''}"><div class="n">${d < 0 ? '✓' : d === 0 ? '٠' : ar(d)}<small>${d === 0 ? 'النهارده' : d < 0 ? 'عدى' : 'يوم فاضل'}</small></div><div>${esc(e.t)}<div class="hint" style="margin:0">${msg}</div><div class="bar"><i style="width:${e.done / e.n * 100}%"></i></div></div>${full ? `<button class="alt" data-act="exam" data-v="-1" data-id="${e.id}" aria-label="نقص درس">−</button><span>${ar(e.done)} من ${ar(e.n)}</span><button data-act="exam" data-v="1" data-id="${e.id}" aria-label="درس خلص">+</button><button class="quiet" data-act="del" data-v="exams" data-id="${e.id}">مسح</button>` : ''}</div>`;
+  return `<div class="exam ${fresh === e.id ? 'new' : ''}"><div class="n">${d < 0 ? '✓' : d === 0 ? '0' : ar(d)}<small>${d === 0 ? 'النهارده' : d < 0 ? 'عدى' : 'يوم فاضل'}</small></div><div>${esc(e.t)}<div class="hint" style="margin:0">${msg}</div><div class="bar"><i style="width:${e.done / e.n * 100}%"></i></div></div>${full ? `<button class="alt" data-act="exam" data-v="-1" data-id="${e.id}" aria-label="نقص درس">−</button><span>${ar(e.done)} من ${ar(e.n)}</span><button data-act="exam" data-v="1" data-id="${e.id}" aria-label="درس خلص">+</button><button class="quiet" data-act="del" data-v="exams" data-id="${e.id}">مسح</button>` : ''}</div>`;
 }
 const DH = [['سبحان الله', 33], ['الحمد لله', 33], ['الله أكبر', 33], ['أستغفر الله', 100], ['لا إله إلا الله', 100], ['اللهم صلِّ وسلم على نبينا محمد', 10]];
 function renderToday() {
@@ -185,7 +185,7 @@ function renderToday() {
   const list = S.tasks.filter(t => t.d === k || !t.done);
   $('#tasks').innerHTML = list.map(t => `<li class="${t.done ? 'done' : ''} ${fresh === t.id ? 'new' : ''}"><button class="chk" data-act="task" data-id="${t.id}" aria-pressed="${t.done}" aria-label="تم: ${esc(t.t)}">${CHK}</button><span>${esc(t.t)}</span><button class="quiet" data-act="del" data-v="tasks" data-id="${t.id}">مسح</button></li>`).join('');
   const wk = [...Array(7)].map((_, i) => { const d = addDays(k, i - 6); return { d, m: S.log.filter(l => l.d === d).reduce((a, l) => a + l.min, 0) }; }), mx = Math.max(60, ...wk.map(x => x.m)), tot = S.log.reduce((a, l) => a + l.min, 0);
-  $('#stats').innerHTML = `<div class="nums"><span><b>${ar(streak())}</b>يوم ورا بعض</span><span><b>${arT((tot / 60).toFixed(1).replace('.0', '').replace('.', '٫'))}</b>ساعة مذاكرة</span><span><b>${ar(pageCount())}</b>صفحة قرآن</span></div><div class="week" role="img" aria-label="دقايق المذاكرة آخر ٧ أيام: ${wk.map(x => x.m).join('، ')}">${wk.map(x => `<div>${x.m ? ar(x.m) + ' د' : ''}<i style="height:${x.m / mx * 80}px"></i>${DAYS[new Date(x.d + 'T12:00').getDay()].replace('ال', '')}</div>`).join('')}</div>`;
+  $('#stats').innerHTML = `<div class="nums"><span><b>${ar(streak())}</b>يوم ورا بعض</span><span><b>${arT((tot / 60).toFixed(1).replace('.0', ''))}</b>ساعة مذاكرة</span><span><b>${ar(pageCount())}</b>صفحة قرآن</span></div><div class="week" role="img" aria-label="دقايق المذاكرة آخر 7 أيام: ${wk.map(x => x.m).join('، ')}">${wk.map(x => `<div>${x.m ? ar(x.m) + ' د' : ''}<i style="height:${x.m / mx * 80}px"></i>${DAYS[new Date(x.d + 'T12:00').getDay()].replace('ال', '')}</div>`).join('')}</div>`;
   renderDhikr(); strip();
 }
 function renderDhikr() { const c = S.dhikr[key()] || {}; $('#dhikr').innerHTML = DH.map(([t, n], i) => `<button class="dh" data-act="dhikr" data-v="${i}" style="--p:${Math.min(100, (c[i] || 0) / n * 100)}%"><span>${t}</span><span>${ar(c[i] || 0)} من ${ar(n)}</span></button>`).join(''); }
@@ -218,7 +218,7 @@ async function cached(k, get) {
 }
 const api = async p => { const r = await fetch('https://api.alquran.cloud/v1/' + p); if (!r.ok) throw Error(r.status); return (await r.json()).data; };
 const loadList = () => cached(EN ? 'liste' : 'list', async () => (await api('surah')).map(s => ({ n: s.number, name: EN ? 'Surah ' + s.englishName : s.name, c: s.numberOfAyahs })));
-/* المصدر بيحط البسملة في أول الآية الأولى، فبنفصلها (أول ٤ كلمات) ما عدا الفاتحة والتوبة */
+/* المصدر بيحط البسملة في أول الآية الأولى، فبنفصلها (أول 4 كلمات) ما عدا الفاتحة والتوبة */
 const loadSurah = n => cached((EN ? 'e' : 's') + n, async () => {
   const [q, t] = await api(`surah/${n}/editions/quran-uthmani,${EN ? 'en.sahih' : 'ar.muyassar'}`); let bsm = '';
   const a = q.ayahs.map((x, i) => ({ g: x.number, i: x.numberInSurah, p: x.page, t: x.text.replace(/\ufeff/g, '').trim(), f: t.ayahs[i].text }));

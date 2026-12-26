@@ -33,7 +33,7 @@ function onShared(t) {
   const dur = Math.floor(l / 6e4) * 6e4; S.timer = { mode: 'focus', dur, left: dur, ends: t.ends }; save(); tick(); say('الجلسة بدأت. كلنا مع بعض!', 'study');
 }
 ACT.roomNew = () => { if (saveNick('#rnick')) enterRoom(newCode(), true); };
-document.addEventListener('submit', e => { if (e.target.dataset.tg !== 'join') return; e.preventDefault(); const c = e.target.c.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { roomErr = 'الكود ٦ حروف وأرقام.'; return renderRoom(); } if (saveNick('#rnick')) enterRoom(c); });
+document.addEventListener('submit', e => { if (e.target.dataset.tg !== 'join') return; e.preventDefault(); const c = e.target.c.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { roomErr = 'الكود 6 حروف وأرقام.'; return renderRoom(); } if (saveNick('#rnick')) enterRoom(c); });
 function saveNick(q) { const n = cleanNick($(q)?.value ?? nick()); if (!n) { roomErr = 'نكتب اسم الأول.'; renderRoom(); return false; } S.nick = n; save(); return true; }
 ACT.roomGo = d => { if (!room) return; const dur = +d.v * 6e4; rt.F.updateDoc(room.ref, { t: { ends: Date.now() + dur, dur, by: nick() } }).catch(() => toast('الجلسة ما بدأتش، نجرب تاني')); };
 async function leaveRoom(gone) { const r = room; if (!r) return; room = null; r.off.forEach(f => f()); sessionStorage.removeItem('ghars_room'); renderRoom(); if (!gone) try { await rt.F.deleteDoc(rt.F.doc(r.ref, 'm', acUser.uid)); if (r.M.length <= 1 && r.host === acUser.uid) await rt.F.deleteDoc(r.ref); } catch { } }
