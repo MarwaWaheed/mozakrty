@@ -304,3 +304,4 @@ body:has(#player:not([hidden])) #mizoF{bottom:88px}
 [dir=ltr] .tiles b{font-size:15px}[dir=ltr] .calh .alt{transform:scaleX(-1)}
 @media(max-width:800px){#langBtn{min-width:30px;height:28px;padding:0 6px;font-size:12px}[dir=ltr] .top nav button{font-size:14px}}
 @media(max-width:800px){.scene{height:max(760px,100svh)}.timer{top:124px}#clock{font-size:74px;line-height:1.2}.topts{margin-top:10px}#mizoH{bottom:25%;width:92px}#mizoH .bub{right:104%;bottom:6px;max-width:min(230px,56vw);border-radius:18px 18px 3px 18px}.bub:has(form){bottom:-20px!important}}
+.tg{background:var(--card);border-radius:22px;padding:16px 20px;margin-top:14px}.tg h2{margin:0}.tg .split b{font-weight:600;color:var(--pine)}.tg .list{margin-bottom:0}.tg .list li:last-child{border:0}.tg .hint{margin:0}.rep{background:var(--glow);border-radius:12px;padding:1px 10px;color:var(--ink)!important;white-space:nowrap}

@@ -79,8 +79,10 @@
     <div class="banner"><div class="bt"><h2></h2><p></p></div><div class="art" id="ba-study"></div></div>
     <div class="sec" data-sec="tasks">
       <p class="hint" id="todaySubj"></p>
+      <div class="seg" id="taskR" role="group" aria-label="نوع المهمة"><button type="button" data-act="tr" data-v="d">كل يوم</button><button type="button" data-act="tr" data-v="w">كل أسبوع</button><button type="button" data-act="tr" data-v="o">النهارده بس</button></div>
       <form data-form="task" class="row"><input name="t" required maxlength="120" placeholder="مهمة جديدة" aria-label="مهمة جديدة"><button>إضافة</button></form>
-      <ul id="tasks" class="list"></ul>
+      <div class="tg"><div class="split"><h2>مهام اليوم</h2><b id="tasksN"></b></div><div class="bar"><i id="tasksB"></i></div><ul id="tasks" class="list"></ul></div>
+      <div class="tg"><div class="split"><h2>مهام الأسبوع</h2><b id="wtasksN"></b></div><small class="hint" id="wleft"></small><div class="bar"><i id="wtasksB"></i></div><ul id="wtasks" class="list"></ul></div>
     </div>
     <div class="sec" data-sec="subjects" hidden>
       <form data-form="subject" class="row"><input name="t" required maxlength="50" placeholder="اسم المادة" aria-label="اسم المادة"><button>إضافة</button></form>

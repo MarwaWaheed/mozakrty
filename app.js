@@ -167,7 +167,10 @@ function prayerTick() {
 
 /* ---------- اليوم ---------- */
 const CHK = '<svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg>';
-let fresh = '';
+let fresh = '', taskR = 'd';
+/* r: 'd' بتتكرر كل يوم، 'w' كل أسبوع (من السبت)، ومن غيرها مرة واحدة. last = آخر فترة خلصت فيها */
+const tPer = t => t.r === 'w' ? 'w' + sat(key()) : t.r === 'd' ? key() : '', tDone = t => t.r ? t.last === tPer(t) : !!t.done;
+const dayTasks = () => S.tasks.filter(t => t.r === 'd' || (!t.r && (t.d === key() || !t.done))), weekTasks = () => S.tasks.filter(t => t.r === 'w');
 const subj = id => S.subjects.find(s => s.id === id);
 const opts = sel => '<option value="">عام</option>' + S.subjects.map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.t)}</option>`).join('');
 const active = k => S.log.some(l => l.d === k) || (S.pages[k] || []).length > 0;
@@ -182,8 +185,12 @@ function renderToday() {
   const k = key(); $('#tsubj').innerHTML = opts(S.tsubj); $('#tf').value = S.focus; $('#tb').value = S.brk;
   const ts = S.subjects.filter(s => s.days.includes(new Date().getDay()));
   $('#todaySubj').textContent = ts.length ? 'مواد النهارده: ' + ts.map(s => s.t).join('، ') : S.subjects.length ? 'مفيش مواد على جدول النهارده' : 'جدول اليوم هيظهر هنا بعد إضافة المواد وأيامها';
-  const list = S.tasks.filter(t => t.d === k || !t.done);
-  $('#tasks').innerHTML = list.map(t => `<li class="${t.done ? 'done' : ''} ${fresh === t.id ? 'new' : ''}"><button class="chk" data-act="task" data-id="${t.id}" aria-pressed="${t.done}" aria-label="تم: ${esc(t.t)}">${CHK}</button><span>${esc(t.t)}</span><button class="quiet" data-act="del" data-v="tasks" data-id="${t.id}">مسح</button></li>`).join('');
+  const row = t => { const ok = tDone(t); return `<li class="${ok ? 'done' : ''} ${fresh === t.id ? 'new' : ''}"><button class="chk" data-act="task" data-id="${t.id}" aria-pressed="${ok}" aria-label="تم: ${esc(t.t)}">${CHK}</button><span data-raw>${esc(t.t)}</span>${t.r === 'd' ? '<small class="rep">كل يوم</small>' : ''}<button class="quiet" data-act="del" data-v="tasks" data-id="${t.id}">مسح</button></li>`; };
+  const D = dayTasks(), W = weekTasks(), left7 = 7 - Math.round((new Date(k + 'T12:00') - new Date(sat(k) + 'T12:00')) / 864e5);
+  const put = (id, L, empty) => { const n = L.filter(tDone).length; $('#' + id).innerHTML = L.length ? [...L].sort((x, y) => tDone(x) - tDone(y)).map(row).join('') : `<p class="hint">${empty}</p>`; $(`#${id}N`).textContent = L.length ? `${ar(n)} من ${ar(L.length)}` : ''; $(`#${id}B`).style.width = L.length ? n / L.length * 100 + '%' : 0; };
+  put('tasks', D, 'مفيش مهام لليوم. نضيف واحدة صغيرة؟'); put('wtasks', W, 'حاجات بنعملها مرة كل أسبوع، زي مراجعة مادة أو ترتيب المكتب.');
+  $('#wleft').textContent = left7 === 1 ? 'آخر يوم في الأسبوع' : `فاضل ${daysTxt(left7)} على الأسبوع الجديد`;
+  $$('#taskR button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === taskR));
   const wk = [...Array(7)].map((_, i) => { const d = addDays(k, i - 6); return { d, m: S.log.filter(l => l.d === d).reduce((a, l) => a + l.min, 0) }; }), mx = Math.max(60, ...wk.map(x => x.m)), tot = S.log.reduce((a, l) => a + l.min, 0);
   $('#stats').innerHTML = `<div class="nums"><span><b>${ar(streak())}</b>يوم ورا بعض</span><span><b>${arT((tot / 60).toFixed(1).replace('.0', ''))}</b>ساعة مذاكرة</span><span><b>${ar(pageCount())}</b>صفحة قرآن</span></div><div class="week" role="img" aria-label="دقايق المذاكرة آخر 7 أيام: ${wk.map(x => x.m).join('، ')}">${wk.map(x => `<div>${x.m ? ar(x.m) + ' د' : ''}<i style="height:${x.m / mx * 80}px"></i>${DAYS[new Date(x.d + 'T12:00').getDay()].replace('ال', '')}</div>`).join('')}</div>`;
   renderDhikr(); strip();
@@ -299,7 +306,14 @@ const ACT = {
   reset: () => { S.timer = newTimer(); save(); tick(); },
   undo: () => { if (!undoS) return; const u = JSON.parse(undoS); S[u.list] = u.items; undoS = null; save(); renderAll(); $('#toast').classList.remove('on'); },
   del: d => removeFrom(d.v, d.id),
-  task: (d, el) => { const t = find('tasks', d.id); t.done = !t.done; t.d = key(); save(); if (t.done) { if (award('task:' + t.id, 5)) say(`${g('شاطر', 'شاطرة')}${nm()}! مهمة خلصت.`, 'happy'); } else unaward('task:' + t.id); el.parentNode.classList.toggle('done', t.done); el.setAttribute('aria-pressed', t.done); const l = S.tasks.filter(x => x.d === key()); if (t.done && l.every(x => x.done) && S.tasks.every(x => x.done)) { petals(50); say(`كل مهام النهارده خلصت! ${g('شاطر', 'شاطرة')}${nm()}!`, 'happy'); } },
+  task: d => {
+    const t = find('tasks', d.id), was = tDone(t), id = ['task', t.id, tPer(t)].filter(Boolean).join(':'), wk = t.r === 'w';
+    if (t.r) t.last = was ? '' : tPer(t); else { t.done = !was; t.d = key(); } save();
+    if (was) unaward(id); else if (award(id, wk ? 10 : 5)) say(`${g('شاطر', 'شاطرة')}${nm()}! ${wk ? 'مهمة الأسبوع خلصت.' : 'مهمة خلصت.'}`, 'happy');
+    renderToday(); renderTiles(); $(`[data-act=task][data-id="${d.id}"]`)?.focus(); if (was) return; const L = wk ? weekTasks() : dayTasks();
+    if (L.every(tDone)) { petals(50); say(`${wk ? 'كل مهام الأسبوع خلصت!' : 'كل مهام النهارده خلصت!'} ${g('شاطر', 'شاطرة')}${nm()}!`, 'happy'); }
+  },
+  tr: d => { taskR = d.v; $$('#taskR button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === taskR)); $('[data-form=task] input').focus(); },
   exam: d => { const e = find('exams', d.id), was = e.done; e.done = Math.max(0, Math.min(e.n, e.done + +d.v)); save(); if (e.done > was) award(`ex:${e.id}:${e.done}`, 5); else if (e.done < was) unaward(`ex:${e.id}:${was}`); renderStudy(); if (e.done === e.n && was < e.n) petals(); },
   day: d => { const s = find('subjects', d.id), v = +d.v; s.days = s.days.includes(v) ? s.days.filter(x => x !== v) : [...s.days, v]; save(); renderStudy(); },
   dhikr: (d, el) => { const k = key(), c = S.dhikr[k] || {}, n = DH[d.v][1]; if ((c[d.v] || 0) >= n) c[d.v] = 0; else c[d.v] = (c[d.v] || 0) + 1; S.dhikr = { [k]: c }; save(); el.style.setProperty('--p', c[d.v] / n * 100 + '%'); el.lastElementChild.textContent = `${ar(c[d.v])} من ${ar(n)}`; if (c[d.v] === n) { petals(25); award(`dh:${k}:${d.v}`, 5); } },
@@ -330,7 +344,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'qs') renderList(); if (e.target.dataset.in === 'free') { find('notes', e.target.dataset.id).t = e.target.value; save(); } if (e.target.dataset.in === 'note') { find('subjects', e.target.dataset.id).note = e.target.value; save(); } });
 const FORM = {
-  task: f => S.tasks.push({ id: fresh, t: f.t, d: key(), done: false }),
+  task: f => S.tasks.push({ id: fresh, t: f.t, d: key(), done: false, ...(taskR === 'o' ? {} : { r: taskR }) }),
   subject: f => S.subjects.push({ id: fresh, t: f.t, c: COLORS[S.subjects.length % COLORS.length], days: [], note: '' }),
   exam: f => S.exams.push({ id: fresh, t: f.t, d: f.d, n: Math.max(1, +f.n), done: 0 }),
   lesson: f => S.lessons.push({ id: fresh, t: f.t, s: f.s, step: 0, due: addDays(key(), 1) }),

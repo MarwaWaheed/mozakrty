@@ -21,7 +21,7 @@ const ART = {
 
 /* ---------- الأقسام ---------- */
 const prDone = () => PR.filter(([k]) => S.ev[`pr:${key()}:${k}`]).length;
-const dueN = () => S.lessons.filter(l => l.due <= key()).length, cardN = () => S.cards.filter(c => c.due <= key()).length, taskN = () => S.tasks.filter(t => !t.done).length, pagesN = () => (S.pages[key()] || []).length;
+const dueN = () => S.lessons.filter(l => l.due <= key()).length, cardN = () => S.cards.filter(c => c.due <= key()).length, taskN = () => dayTasks().filter(t => !tDone(t)).length, pagesN = () => (S.pages[key()] || []).length;
 const dhN = () => DH.filter((d, i) => S.ev[`dh:${key()}:${i}`]).length;
 /* id: [الاسم، اللون، الشارة، السطر اللي في البانر، كلام ميزو] */
 const SECS = {
@@ -51,7 +51,7 @@ function initSecs() {
 }
 /* رحلة النهارده: خمس محطات، والبذرة واقفة عند أول محطة لسه */
 function stops() {
-  const k = key(), min = S.log.filter(l => l.d === k).reduce((a, l) => a + l.min, 0), goal = S.focus * 2, T = S.tasks.filter(t => t.d === k || !t.done), dn = T.filter(t => t.done).length, rv = Object.keys(S.ev).filter(e => e.startsWith('rev:') && e.endsWith(k)).length, du = dueN();
+  const k = key(), min = S.log.filter(l => l.d === k).reduce((a, l) => a + l.min, 0), goal = S.focus * 2, T = dayTasks(), dn = T.filter(tDone).length, rv = Object.keys(S.ev).filter(e => e.startsWith('rev:') && e.endsWith(k)).length, du = dueN();
   return [['focus', 'تركيز', min / goal, `${ar(min)} من ${ar(goal)} د`, 'goto', 'today:scene'], ['pray', 'الصلاة', prDone() / 5, `${ar(prDone())} من 5`, 'goto', 'quran:prSec'], ['mushaf', 'الورد', pagesN() / S.wardGoal, `${ar(pagesN())} من ${ar(S.wardGoal)} ص`, 'goto', 'quran:ward'],
     ['tasks', 'المهام', T.length ? dn / T.length : 0, T.length ? `${ar(dn)} من ${ar(T.length)}` : 'نضيف مهمة', 'goto', 'study:tasks'], ['review', 'المراجعة', du ? rv / (rv + du) : 1, du ? `باقي ${ar(du)}` : 'مفيش باقي', 'goto', 'study:due']];
 }

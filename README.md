@@ -23,7 +23,8 @@ Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegran
 - **Focus timer** with adjustable study and break lengths. A star or the sun crosses the sky as the session runs.
 - **Spaced review:** lessons and flashcards come back after 1, 3, 7, 14 and 30 days.
 - **Exam planner:** enter the date and number of lessons, and it works out how many to study each day.
-- **Tasks, subjects and notes**, with a weekly schedule and autosave.
+- **Daily and weekly tasks** that renew by themselves, plus one-off tasks.
+- **Subjects and notes**, with a weekly schedule and autosave.
 
 ### Worship
 - **Full Quran reader** with five reciters, Tafsir Al-Muyassar and a daily reading goal.

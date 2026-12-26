@@ -6,7 +6,7 @@ if (!S.ev) { S.ev = {}; S.log.forEach((l, i) => S.ev['foc:old' + i] = [l.d, l.mi
 const total = () => Object.values(S.ev).reduce((a, e) => a + e[1], 0);
 const start = n => 50 * n * (n - 1);
 const level = p => { let n = 1; while (p >= start(n + 1)) n++; return n; };
-const SRC = [['المذاكرة', 'نقطة على كل دقيقة، و10 على الدقيقة من الفجر للضهر', ['foc']], ['الصلاة', '10 على كل صلاة، و5 زيادة في أول نص ساعة، و20 لما الخمسة يكملوا', ['pr', 'prall', 'prb']], ['قيام الليل والصيام', '20 على كل ليلة أو يوم', ['qy', 'fast']], ['القرآن والأذكار والسنن', '5 على كل صفحة أو ذكر كامل أو سنّة', ['pg', 'dh', 'sn']], ['المهام والمراجعة', '5 على كل مهمة أو درس، و2 على كل كارت', ['task', 'ex', 'rev', 'card']]];
+const SRC = [['المذاكرة', 'نقطة على كل دقيقة، و10 على الدقيقة من الفجر للضهر', ['foc']], ['الصلاة', '10 على كل صلاة، و5 زيادة في أول نص ساعة، و20 لما الخمسة يكملوا', ['pr', 'prall', 'prb']], ['قيام الليل والصيام', '20 على كل ليلة أو يوم', ['qy', 'fast']], ['القرآن والأذكار والسنن', '5 على كل صفحة أو ذكر كامل أو سنّة', ['pg', 'dh', 'sn']], ['المهام والمراجعة', '5 على كل مهمة أو درس، و10 على مهمة الأسبوع، و2 على كل كارت', ['task', 'ex', 'rev', 'card']]];
 let shown = total(), lastXY = null;
 document.addEventListener('pointerdown', e => lastXY = [e.clientX, e.clientY], true);
 function award(k, pts, day = key()) {
@@ -82,7 +82,7 @@ function ask() {
 document.addEventListener('submit', e => { if (e.target.dataset.mz !== 'name') return; e.preventDefault(); S.name = e.target.n.value.trim(); S.g = e.submitter?.value || 'f'; save(); asking = false; strip(); tick(); renderAll(); say(`أهلًا${nm()}! ${g('دوس', 'دوسي')} عليّا في أي وقت وأقولك تعمل${g('', 'ي')} إيه.`, 'happy'); });
 /* مساعدة ميزو: بيقرأ بيانات الموقع ويقترح الخطوة الجاية */
 function tips() {
-  const k = key(), T = [], due = S.lessons.filter(l => l.due <= k).length, cards = S.cards.filter(c => c.due <= k).length, left = S.tasks.filter(t => !t.done);
+  const k = key(), T = [], due = S.lessons.filter(l => l.due <= k).length, cards = S.cards.filter(c => c.due <= k).length, left = dayTasks().filter(t => !tDone(t)), leftW = weekTasks().filter(t => !tDone(t));
   if (S.timer.ends) return S.timer.mode === 'focus' ? [['أنا بقرأ جنبك. فاضل ' + ar(Math.ceil(left_() / 6e4)) + ' دقيقة.', 'study'], [g('ركز', 'ركزي') + ' في حاجة واحدة بس، والباقي بعدين.', 'study'], [g('سيب', 'سيبي') + ' الموبايل بعيد شوية، أنا مراقب الوقت.', 'study']] : [[g('اشرب', 'اشربي') + ' مية و' + g('اتحرك', 'اتحركي') + ' شوية.', 'tea'], ['الراحة جزء من المذاكرة.', 'tea']];
   if (S.prayers) { const n = now5(), miss = PR.filter(([p]) => S.prayers.t[p] <= n && !S.ev[`pr:${k}:${p}`]); if (miss.length) { const m = miss.at(-1); T.push([`لو صليت${g('', 'ي')} ${m[1]}، ${g('علّم', 'علّمي')} عليها و${g('خد', 'خدي')} 10 نقط.`, 'wave', ['الصلوات', 'goto', 'quran:prSec']]); } }
   const ex = S.exams.filter(e => diff(e.d) >= 0 && e.done < e.n).sort((a, b) => a.d < b.d ? -1 : 1)[0];
@@ -90,6 +90,7 @@ function tips() {
   if (due) T.push([`عندنا ${lessons(due)} للمراجعة النهارده.`, 'wave', ['يلا نراجع', 'goto', 'study:due']]);
   if (cards) T.push([`فيه ${many(cards, 'كارت', 'كارتين', 'كروت')} للمراجعة النهارده.`, 'wave', ['الكروت', 'goto', 'study:deck']]);
   if (left.length) T.push([`لسه «${left[0].t}» في مهام النهارده. نبدأ بيها؟`, 'wave', [g('ابدأ', 'ابدئي') + ' التايمر', 'toggle']]);
+  if (leftW.length && [3, 4, 5].includes(new Date().getDay())) T.push([`الأسبوع قرب يخلص، ولسه «${leftW[0].t}».`, 'wave', ['المهام', 'goto', 'study:wtasks']]);
   const w = S.wardGoal - (S.pages[k] || []).length; if (w > 0) T.push([`فاضل ${many(w, 'صفحة', 'صفحتين', 'صفحات')} على ورد النهارده.`, 'wave', ['المصحف', 'goto', 'quran:ward']]);
   if (!S.subjects.length) T.push(['نضيف المواد الأول، وبعدها أقدر أساعد أكتر.', 'wave', ['إضافة مادة', 'goto', 'study:subjects']]);
   if (window.cloudDirty && !acUser && Object.keys(S.ev).length > 3) T.push(['نحفظ بياناتنا على حساب جوجل؟ كده مش هتضيع، وتظهر على أي جهاز.', 'wave', ['حفظ بياناتي', 'account']]);
