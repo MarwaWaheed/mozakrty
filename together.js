@@ -8,6 +8,7 @@ const hue = u => [...u].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 const pal = u => `filter:hue-rotate(${hue(u)}deg)`;
 
 /* ===== الروم ===== */
+const OUT_MSG = 'صاحب الروم أنهى المشاركة في الروم ده.';
 let rt = null, room = null, roomErr = '';
 async function realtime() { if (!fb) await loadSdk(); if (!rt) { const F = await import(SDK + 'firestore.js'); rt = { F, db: F.getFirestore(fb.auth.app) }; } return rt; }
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
@@ -17,18 +18,18 @@ async function enterRoom(code, make) {
   roomErr = ''; renderRoom('بنفتح الروم…');
   try {
     const { F, db: d } = await realtime(), u = acUser.uid, ref = F.doc(d, 'rooms', code);
-    if (make) await F.setDoc(ref, { host: u, at: Date.now() }); else { const s = await F.getDoc(ref); if (!s.exists()) throw Object.assign(Error(), { code: 'no-room' }); }
+    if (make) await F.setDoc(ref, { host: u, at: Date.now() }); else { const s = await F.getDoc(ref); if (!s.exists()) throw Object.assign(Error(), { code: 'no-room' }); if ((s.data().out || []).includes(u)) throw Object.assign(Error(), { code: 'out' }); }
     await F.setDoc(F.doc(ref, 'm', u), myState());
     room = { code, ref, M: [], t: null, host: make ? u : '', off: [] }; sessionStorage.setItem('ghars_room', code);
-    room.off.push(F.onSnapshot(ref, s => { if (!room) return; if (!s.exists()) return leaveRoom(true); const v = s.data(); room.host = v.host; onShared(v.t); renderRoom(); }, roomLost));
+    room.off.push(F.onSnapshot(ref, s => { if (!room) return; if (!s.exists()) return leaveRoom(true); const v = s.data(); if ((v.out || []).includes(u)) { roomErr = OUT_MSG; return leaveRoom(true); } room.host = v.host; onShared(v.t); renderRoom(); }, roomLost));
     room.off.push(F.onSnapshot(F.collection(ref, 'm'), s => { if (!room) return; room.M = s.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => a.id < b.id ? -1 : 1); if (room.seen && !room.M.some(x => x.id === u)) return leaveRoom(true); room.seen = true; renderRoom(); }, roomLost));
     renderRoom();
-  } catch (e) { room = null; roomErr = e.code === 'no-room' ? 'مفيش روم بالكود ده. نراجع الحروف.' : /permission/.test(e.code || '') ? 'الروم لسه مش متفعل على الموقع.' : 'الروم ما اتفتحش. ممكن النت يكون فاصل.'; sessionStorage.removeItem('ghars_room'); renderRoom(); }
+  } catch (e) { room = null; roomErr = e.code === 'out' ? OUT_MSG : e.code === 'no-room' ? 'مفيش روم بالكود ده. نراجع الحروف.' : /permission/.test(e.code || '') ? 'الروم لسه مش متفعل على الموقع.' : 'الروم ما اتفتحش. ممكن النت يكون فاصل.'; sessionStorage.removeItem('ghars_room'); renderRoom(); }
 }
 const roomLost = () => { if (room) { roomErr = 'الاتصال بالروم اتقطع.'; leaveRoom(true); } };
 /* جلسة مشتركة: كل واحد تايمره بيمشي مع الروم، ونقاطه على الوقت اللي حضره بس */
 function onShared(t) {
-  if (!t || (room.t && room.t.ends === t.ends)) return; room.t = t; const l = t.ends - Date.now(); if (l < 6e4) return;
+  if (!t || (room.t && room.t.ends === t.ends)) return; room.t = t; const l = t.ends - Date.now(); if (!(l >= 6e4 && l <= 111e5)) return;
   if (S.timer.ends && Math.abs(S.timer.ends - t.ends) < 2000) return;
   const dur = Math.floor(l / 6e4) * 6e4; S.timer = { mode: 'focus', dur, left: dur, ends: t.ends }; save(); tick(); say('الجلسة بدأت. كلنا مع بعض!', 'study');
 }
@@ -38,7 +39,7 @@ function saveNick(q) { const n = cleanNick($(q)?.value ?? nick()); if (!n) { roo
 ACT.roomGo = d => { if (!room) return; const dur = +d.v * 6e4; rt.F.updateDoc(room.ref, { t: { ends: Date.now() + dur, dur, by: nick() } }).catch(() => toast('الجلسة ما بدأتش، نجرب تاني')); };
 async function leaveRoom(gone) { const r = room; if (!r) return; room = null; r.off.forEach(f => f()); sessionStorage.removeItem('ghars_room'); renderRoom(); if (!gone) try { await rt.F.deleteDoc(rt.F.doc(r.ref, 'm', acUser.uid)); if (r.M.length <= 1 && r.host === acUser.uid) await rt.F.deleteDoc(r.ref); } catch { } }
 ACT.roomOut = () => leaveRoom();
-ACT.kick = d => { if (room && room.host === acUser.uid) rt.F.deleteDoc(rt.F.doc(room.ref, 'm', d.id)).catch(() => { }); };
+ACT.kick = d => { if (!room || room.host !== acUser.uid) return; const { F, db: b } = rt, w = F.writeBatch(b); w.update(room.ref, { out: F.arrayUnion(d.id) }); w.delete(F.doc(room.ref, 'm', d.id)); w.commit().catch(() => toast('الإخراج ما تمش، نجرب تاني')); };
 ACT.roomCopy = async () => { const u = `${HOME}?room=${room.code}`; try { if (navigator.share && innerWidth <= 800) return await navigator.share({ title: EN ? 'Mozakrty' : 'مذاكرتي', text: EN ? 'Come study with me' : 'تعالى نذاكر سوا', url: u }); await navigator.clipboard.writeText(u); toast('اللينك اتنسخ'); } catch { } };
 function roomTick() {
   if (!room) return; const s = myState(), g0 = `${s.st}|${s.ends}|${s.n}`;
