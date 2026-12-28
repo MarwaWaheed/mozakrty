@@ -8,13 +8,13 @@ button{cursor:pointer;border:0;border-radius:10px;background:var(--pine);color:v
 button:hover{filter:brightness(1.08)}button:active{transform:scale(.95)}
 :focus-visible{outline:3px solid var(--rum);outline-offset:2px}
 input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
-h1{font-size:30px;font-weight:600;margin:28px 0 14px}
+.pt{font-size:30px;font-weight:600;margin:28px 0 14px}
 h2{font-size:19px;font-weight:600;margin:30px 0 10px}
 .quiet{background:none;color:var(--soft);padding:4px 9px}.quiet:hover{color:var(--rum)}
 .hint{color:var(--soft);margin:6px 0 10px;font-size:14px}
 
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;padding:10px max(16px,calc(50vw - 580px));background:var(--bg);transition:background .5s}
-.logo{font-size:24px;color:var(--pine)}
+.logo{margin:0;font-weight:700;font-size:24px;color:var(--pine)}
 nav{display:flex;gap:2px;flex:1}
 nav button{background:none;color:var(--soft);padding:7px 14px;position:relative;white-space:nowrap}
 nav button::after{content:"";position:absolute;inset-inline:14px;bottom:2px;height:3px;border-radius:3px;background:var(--rum);transform:scaleX(0);transition:transform .35s cubic-bezier(.3,1.500,.5,1)}
@@ -109,7 +109,7 @@ body{overflow-x:clip}
 #slist{max-height:62vh;overflow:auto}
 #slist button{display:flex;gap:10px;width:100%;background:none;color:var(--ink);text-align:start;padding:8px 10px}#slist button:hover{background:var(--card)}#slist [aria-current]{background:var(--glow)!important}
 #slist small{color:var(--soft);margin-inline-start:auto}#slist i{font-style:normal;color:var(--soft);min-width:28px}
-.rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rbar h1{margin:0;flex:1;font-size:26px;white-space:nowrap}
+.rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rbar .pt{margin:0;flex:1;font-size:26px;white-space:nowrap}
 #text{font-family:"Amiri Quran","Traditional Arabic",serif;font-size:var(--q,30px);line-height:2.500;text-align:justify;background:var(--card);border-radius:20px;padding:22px 34px;margin-top:14px;min-height:300px}
 .bsm{text-align:center;margin:0 0 8px}
 .ay{cursor:pointer;border-radius:8px;transition:background .4s;scroll-margin:200px}.ay:hover{background:var(--bg)}.ay.sel,.ay.play{background:var(--glow)}
@@ -249,7 +249,7 @@ body:has(#player:not([hidden])) #mizoF{bottom:88px}
  #lvl{top:62px;width:124px}#lvl b{font-size:17px}#lvl small{font-size:12px}#lvl small:last-child{display:none}
  #mizoH{right:14px;bottom:17%;width:96px}#mizoH .bub{right:0;bottom:102%;max-width:230px}#mizoF,[data-sec=mushaf] #mizoF{width:58px;right:6px}.bub:has(form){bottom:102%!important}nav button::after{inset-inline:6px}.logo{font-size:17px}
  .scene{height:max(720px,100svh)}.timer{top:140px;padding:0 12px}#hello{display:none}#clock{font-size:80px}.foot{flex-direction:column;align-items:stretch;gap:10px}#strip{justify-content:space-between;gap:10px}#strip b{font-size:17px}.fbtns button{flex:1;padding:7px 6px}
- #slist{max-height:230px}#text{padding:16px;text-align:start}.rbar h1{flex-basis:100%}
+ #slist{max-height:230px}#text{padding:16px;text-align:start}.rbar .pt{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media(min-width:520px) and (max-width:800px){#mizoH .bub{right:104%;bottom:30px}}

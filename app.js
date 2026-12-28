@@ -256,7 +256,7 @@ function renderWard() {
 }
 function renderReader() {
   renderWard(); if (!cur) return;
-  $('#rbar').innerHTML = `<h1>${esc(LIST[cur.n - 1].name)}</h1><button data-act="playAll">استماع</button><button class="alt" data-act="hifz">${hz ? 'رجوع للقراءة' : 'حفظ'}</button><select data-ch="reciter" aria-label="القارئ">${RECITERS.map((r, i) => `<option value="${i}" ${i == S.reciter ? 'selected' : ''}>${r[0]}</option>`).join('')}</select><button class="alt" data-act="size" data-v="-3" aria-label="تصغير الخط">−</button><button class="alt" data-act="size" data-v="3" aria-label="تكبير الخط">+</button>`;
+  $('#rbar').innerHTML = `<h2 class="pt">${esc(LIST[cur.n - 1].name)}</h2><button data-act="playAll">استماع</button><button class="alt" data-act="hifz">${hz ? 'رجوع للقراءة' : 'حفظ'}</button><select data-ch="reciter" aria-label="القارئ">${RECITERS.map((r, i) => `<option value="${i}" ${i == S.reciter ? 'selected' : ''}>${r[0]}</option>`).join('')}</select><button class="alt" data-act="size" data-v="-3" aria-label="تصغير الخط">−</button><button class="alt" data-act="size" data-v="3" aria-label="تكبير الخط">+</button>`;
   document.documentElement.style.setProperty('--q', S.size + 'px');
   $('#hifz').hidden = !hz; if (hz) return renderHifz();
   const read = S.pages[key()] || [], A = cur.a;
