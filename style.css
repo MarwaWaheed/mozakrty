@@ -206,14 +206,14 @@ main>section{scroll-margin-top:200px}
 body:has(#player:not([hidden])) #mizoF{bottom:88px}
 .rmz{width:92px;margin:-10px auto 6px}
 .mz{transform-origin:85px 178px;animation:mbob 3.2s ease-in-out infinite}@keyframes mbob{50%{transform:scale(1.025,.965)}}
-.pup{transform:translate(var(--ex,0),var(--ey,0));transition:transform .15s}.open{transform-origin:85px 97px;animation:blink 4.6s infinite}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.06)}}
+.pup{transform:translate(var(--ex,0),var(--ey,0));transition:transform .15s}.open{transform-origin:85px 77px;animation:blink 4.6s infinite}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.06)}}
 .joy,.shut,.laugh,.glasses,.book,.mug,.zz{display:none}
 [data-m=happy] :is(.joy,.laugh),[data-m=study] :is(.glasses,.book),[data-m=tea] .mug,[data-m=sleepy] :is(.shut,.zz){display:inline}
 [data-m=happy] :is(.open,.smile),[data-m=sleepy] .open{display:none}
 [data-m=happy] .mz{animation:mjump .62s cubic-bezier(.3,0,.6,1) infinite alternate}@keyframes mjump{0%{transform:scale(1.08,.88)}100%{transform:translateY(-26px) scale(.97,1.05)}}
-.armR{transform-origin:134px 108px}.armL{transform-origin:36px 108px}
-[data-m=wave] .armR{animation:mwave .5s ease-in-out infinite alternate}@keyframes mwave{from{transform:rotate(-95deg)}to{transform:rotate(-135deg)}}
-[data-m=happy] .armR{transform:rotate(-120deg)}[data-m=happy] .armL{transform:rotate(120deg)}
+.armR{transform-origin:114px 132px}.armL{transform-origin:56px 132px}
+[data-m=wave] .armR{animation:mwave .5s ease-in-out infinite alternate}@keyframes mwave{from{transform:rotate(-52deg)}to{transform:rotate(-84deg)}}
+[data-m=happy] .armR{transform:rotate(-72deg)}[data-m=happy] .armL{transform:rotate(72deg)}[data-m=study] :is(.armL,.armR){display:none}
 [data-m=study] .pup{transform:translateY(5px);animation:read 3s ease-in-out infinite alternate}@keyframes read{from{transform:translate(5px,5px)}to{transform:translate(-5px,5px)}}
 .steam,.zz{animation:steam 2.2s ease-in-out infinite}@keyframes steam{from{transform:translateY(5px);opacity:0}50%{opacity:1}to{transform:translateY(-8px);opacity:0}}
 .aurora{animation:aur 16s ease-in-out infinite alternate}@keyframes aur{from{transform:translate(-50px,14px) scaleY(.8);opacity:.45}to{transform:translate(50px,-16px) scaleY(1.15);opacity:1}}

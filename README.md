@@ -4,7 +4,7 @@
 
 **An animated Arabic study and worship companion for the browser.**
 
-Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegranate keeps you company.
+Focus sessions grow a tree, prayers and tasks earn points, and Mizo the little robot keeps you company.
 
 ### [Open the live site →](https://mozakrty-mizoo.web.app/)
 
@@ -13,7 +13,7 @@ Focus sessions grow a tree, prayers and tasks earn points, and Mizo the pomegran
 ![JavaScript](https://img.shields.io/badge/JavaScript-222?logo=javascript)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-1f6b57)
 
-<img src="docs/home-night.jpg" alt="Home page at night: focus timer under a starry sky, a growing tree, a mosque by a lake and Mizo the pomegranate" width="850">
+<img src="docs/home-night.jpg" alt="Home page at night: focus timer under a starry sky, a growing tree, a mosque by a lake and Mizo the little robot" width="850">
 
 </div>
 
