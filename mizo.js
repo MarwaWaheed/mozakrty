@@ -70,7 +70,7 @@ const MIZO = `<svg viewBox="0 0 170 190" aria-hidden="true"><ellipse cx="85" cy=
 <g class="zz" fill="#fff" font-family="Readex Pro" font-weight="600"><text x="146" y="40" font-size="20">z</text><text x="160" y="22" font-size="15">z</text></g></svg>`;
 let mood = 'idle', moodT, bubT, tipI = 0, asking = false;
 function base() { const T = S.timer, h = new Date().getHours(); return T.ends ? (T.mode === 'focus' ? 'study' : 'tea') : (h >= 23 || h < 4) ? 'sleepy' : 'idle'; }
-function setMood(m) { mood = m; $$('.mizo').forEach(e => { e.dataset.m = m; }); }
+function setMood(m) { mood = m; $$('#mizoH,#mizoF').forEach(e => { e.dataset.m = m; }); }
 function bubble(html) { $$(asking ? '#mizoF .bub' : '.bub').forEach(b => { b.innerHTML = html; b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); }
 /* say: كلام ميزو. act = [نص الزرار، الحركة، القيمة] */
 function say(t, m = 'happy', act) {
