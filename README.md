@@ -86,6 +86,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. Optional si
 | `sync.js`, `firestore.rules` | Google sign-in, cross-device merge and access rules |
 | `visits.js` | Anonymous visit counter |
 | `background.js`, `me.js` | Background picker and contact card |
+| `study-timer/`, `adhkar/`, … and `guide.css` | Static Arabic guide pages, each linking to its section |
 
 ## Run it locally
 

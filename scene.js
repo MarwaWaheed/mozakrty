@@ -106,5 +106,10 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(dra
 /* ---------- البداية ---------- */
 theme(S.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
 $('#city').innerHTML = cityOpts();
-initSecs(); initMizo(); renderAll(); tab(pendingRoom ? 'together' : ['today', 'study', 'quran', 'together'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today');
+/* #study:exams بيفتح القسم على طول، و#quran:dhikr:sabah بيفتح الأذكار نفسها */
+function openHash() {
+  const [h, id, sub] = location.hash.slice(1).split(':'), v = pendingRoom ? 'together' : ['today', 'study', 'quran', 'together'].includes(h) ? h : 'today';
+  if (v === h && Object.hasOwn(SECS[v], id || '')) CUR[v] = id; tab(v); if (CUR.quran === 'dhikr' && v === 'quran' && Object.hasOwn(ADN, sub || '')) openAdh(sub);
+}
+initSecs(); initMizo(); renderAll(); openHash();
 loadPrayers().then(drawScene); tick(); setInterval(tick, 500); applyBg();
