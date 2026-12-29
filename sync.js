@@ -81,7 +81,7 @@ async function onUser(u) {
   if (meta && meta.uid !== u.uid) { applyData({ ...blank(), sunan: [], rem: [], qy: {}, hadj: 0, nick: '', board: { on: false } }); setMeta({ uid: u.uid, base: pick() }); }
   cloud = f => fb.F.runTransaction(fb.db, async tx => { const ref = myDoc(), s = await tx.get(ref), out = f(s.exists() ? JSON.parse(s.data().data) : null); if (out) tx.set(ref, { data: JSON.stringify(out), at: Date.now() }); });
   if (window.onAcct) window.onAcct();
-  await syncNow(); renderRoom(); if (CUR.together === 'board' && !$('#together').hidden) renderBoard();
+  window.countMember?.().catch(() => { }); await syncNow(); renderRoom(); if (CUR.together === 'board' && !$('#together').hidden) renderBoard();
   const rc = sessionStorage.getItem('ghars_room'); if (rc && !room) enterRoom(rc); if (S.board.on) window.boardDirty();
 }
 const AUTH_ERR = { 'auth/operation-not-allowed': 'التسجيل بجوجل لسه مش متفعل.', 'auth/configuration-not-found': 'التسجيل بجوجل لسه مش متفعل.', 'auth/popup-blocked': 'المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة وجرب تاني.', 'auth/network-request-failed': 'النت فاصل. نجرب تاني بعد شوية.' };
@@ -98,7 +98,7 @@ ACT.acOut = async () => {
 };
 ACT.acDel = async () => {
   if (sure !== 'del') { sure = 'del'; return drawAcct(); } sure = '';
-  try { const u = fb.auth.currentUser; await fb.U.reauthenticateWithPopup(u, new fb.U.GoogleAuthProvider()); await leaveRoom(); await window.wipeBoard(); S.board = { on: false }; await fb.F.deleteDoc(myDoc()); cloud = null; save(); await fb.U.deleteUser(u); setMeta(null); toast('الحساب وبياناته اتمسحوا من السحابة. نسخة الجهاز ده لسه موجودة'); }
+  try { const u = fb.auth.currentUser; await fb.U.reauthenticateWithPopup(u, new fb.U.GoogleAuthProvider()); await leaveRoom(); await window.wipeBoard(); S.board = { on: false }; await fb.F.deleteDoc(myDoc()); await fb.F.deleteDoc(fb.F.doc(fb.db, 'members', u.uid)).catch(() => { }); localStorage.removeItem('ghars_m'); cloud = null; save(); await fb.U.deleteUser(u); setMeta(null); toast('الحساب وبياناته اتمسحوا من السحابة. نسخة الجهاز ده لسه موجودة'); }
   catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code)) setSt(acState, 'المسح ما كملش. نجرب تاني.'); }
 };
 ACT.acNo = () => { sure = ''; drawAcct(); };
