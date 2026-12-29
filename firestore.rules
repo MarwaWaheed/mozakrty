@@ -20,23 +20,34 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
     // Study rooms: rooms cannot be listed here, and only members see who is inside.
-    // A room marked "pub" also has a small card in /open (below); any other room is reached only by its code.
+    // Each live room has a small card in /open (below). A room not marked "pub" is entered only by its code.
     match /rooms/{code} {
+      function title(t) { return t is string && t.size() >= 1 && t.size() <= 24; }
       function member() { return exists(/databases/$(database)/documents/rooms/$(code)/m/$(request.auth.uid)); }
       allow get: if request.auth != null;
       allow create: if request.auth != null && code.matches('^[A-Z0-9]{6}$')
-        && request.resource.data.keys().hasOnly(['host', 'at', 'pub']) && request.resource.data.host == request.auth.uid
-        && request.resource.data.get('pub', false) is bool;
-      // Members start a shared session of three hours at most (five minutes of clock drift allowed).
+        && request.resource.data.keys().hasOnly(['host', 'at', 'pub', 'nm']) && request.resource.data.host == request.auth.uid
+        && request.resource.data.get('pub', false) is bool && title(request.resource.data.get('nm', '-'));
+      // The host starts a shared session of three hours at most (five minutes of clock drift allowed).
       function session(t) {
         return t.keys().hasOnly(['ends', 'dur', 'by']) && name(t.by)
           && t.dur is number && t.dur > 0 && t.dur <= 10800000
           && t.ends is number && t.ends <= request.time.toMillis() + 11100000;
       }
       function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
-      // Only the host edits the list of removed people, or shows and hides the room.
+      function isHost() { return resource.data.host == request.auth.uid; }
+      // A member may take over only when the host left, or has been silent for five minutes.
+      function hostGone() {
+        return !exists(/databases/$(database)/documents/rooms/$(code)/m/$(resource.data.host))
+          || get(/databases/$(database)/documents/rooms/$(code)/m/$(resource.data.host)).data.at < request.time.toMillis() - 300000;
+      }
+      // Only the host starts sessions, names the room, removes people, opens or locks it, and hands it over.
       allow update: if request.auth != null && (
-        (member() && changed().hasOnly(['t']) && session(request.resource.data.t))
+        (isHost() && changed().hasOnly(['nm']) && title(request.resource.data.nm))
+        || (isHost() && changed().hasOnly(['host']) && request.resource.data.host is string
+          && exists(/databases/$(database)/documents/rooms/$(code)/m/$(request.resource.data.host)))
+        || (changed().hasOnly(['host']) && request.resource.data.host == request.auth.uid && member() && hostGone())
+        || (isHost() && changed().hasOnly(['t']) && session(request.resource.data.t))
         || (resource.data.host == request.auth.uid && changed().hasOnly(['out'])
           && request.resource.data.out is list && request.resource.data.out.size() <= 50)
         || (resource.data.host == request.auth.uid && changed().hasOnly(['pub']) && request.resource.data.pub is bool));
@@ -56,20 +67,24 @@ service cloud.firestore {
           || get(/databases/$(database)/documents/rooms/$(code)).data.host == request.auth.uid);
       }
     }
-    // Cards of the open rooms: a nickname, a head count and the session's end time. No account ids.
-    // Only people inside a room that its host marked "pub" can write its card.
-    match /open/{code} {
-      function inside() { return exists(/databases/$(database)/documents/rooms/$(code)/m/$(request.auth.uid)); }
-      function host() { return get(/databases/$(database)/documents/rooms/$(code)).data.host; }
+    // Cards in the list of rooms: room name, host nickname, head count and the session's end time.
+    // An open room's card is stored under its code, and people inside that room keep it fresh.
+    // A locked room's card is stored under its host's id, so the code is never published.
+    match /open/{id} {
+      function inside() { return exists(/databases/$(database)/documents/rooms/$(id)/m/$(request.auth.uid)); }
+      function room() { return get(/databases/$(database)/documents/rooms/$(id)).data; }
+      function card(d) {
+        return d.keys().hasOnly(['n', 'r', 'c', 'ends', 'at', 'lock']) && name(d.n)
+          && d.get('r', '-') is string && d.get('r', '-').size() >= 1 && d.get('r', '-').size() <= 24
+          && d.c is int && d.c >= 1 && d.c <= 50
+          && d.ends is number && d.ends <= request.time.toMillis() + 11100000 && d.at == request.time;
+      }
       allow get: if request.auth != null;
-      allow list: if request.auth != null && request.query.limit <= 20;
-      allow create, update: if request.auth != null && inside()
-        && get(/databases/$(database)/documents/rooms/$(code)).data.get('pub', false) == true
-        && request.resource.data.keys().hasOnly(['n', 'c', 'ends', 'at']) && name(request.resource.data.n)
-        && request.resource.data.c is int && request.resource.data.c >= 1 && request.resource.data.c <= 50
-        && request.resource.data.ends is number && request.resource.data.ends <= request.time.toMillis() + 11100000
-        && request.resource.data.at == request.time;
-      allow delete: if request.auth != null && (inside() || host() == request.auth.uid);
+      allow list: if request.auth != null && request.query.limit <= 50;
+      allow create, update: if request.auth != null && card(request.resource.data)
+        && ((request.resource.data.get('lock', false) == true && id == request.auth.uid)
+          || (request.resource.data.get('lock', false) == false && inside() && room().get('pub', false) == true));
+      allow delete: if request.auth != null && (id == request.auth.uid || inside() || room().host == request.auth.uid);
     }
     // Anonymous visit counters: anyone may add exactly one,
     // and only to the running total or to today's count (UTC+2). Only the site owner may read them.
