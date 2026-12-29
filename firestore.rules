@@ -46,7 +46,10 @@ service cloud.firestore {
         allow create, update: if request.auth != null && request.auth.uid == uid
           && exists(/databases/$(database)/documents/rooms/$(code))
           && !(uid in get(/databases/$(database)/documents/rooms/$(code)).data.get('out', []))
-          && request.resource.data.keys().hasOnly(['n', 'st', 'ends', 'at']) && name(request.resource.data.n)
+          && request.resource.data.keys().hasOnly(['n', 'st', 'ends', 'at', 'td']) && name(request.resource.data.n)
+          // The person's own to-do list: six short lines at most. Others in the room can only read it.
+          && request.resource.data.get('td', []) is list && request.resource.data.get('td', []).size() <= 6
+          && request.resource.data.get('td', []).join('').size() <= 300
           && request.resource.data.st in ['focus', 'break', 'idle']
           && request.resource.data.ends is number && request.resource.data.at is number;
         allow delete: if request.auth != null && (request.auth.uid == uid

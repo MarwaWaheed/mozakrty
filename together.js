@@ -15,7 +15,7 @@ const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => 'A
 /* ساعات الأجهزة ممكن تكون غلط، فكل أوقات الروم بساعة السيرفر: off هو الفرق بينها وبين ساعة الجهاز */
 let off = 0, offP = null; const srvNow = () => Date.now() + off;
 const syncClock = () => offP = offP || fetch(`robots.txt?${Date.now()}`, { method: 'HEAD', cache: 'no-store' }).then(r => { const d = Date.parse(r.headers.get('date')) + 500 - Date.now(); off = Math.abs(d) > 5000 ? d : 0; }).catch(() => { offP = null; });
-const myState = () => { const T = S.timer; return { n: nick(), st: T.ends ? T.mode : 'idle', ends: T.ends ? T.ends + off : 0, at: srvNow() }; };
+const myState = () => { const T = S.timer; return { n: nick(), st: T.ends ? T.mode : 'idle', ends: T.ends ? T.ends + off : 0, at: srvNow(), td: myTodo().map(x => (x.x ? '1' : '0') + x.t) }; };
 let sig = '', beat = 0;
 async function enterRoom(code, make) {
   roomErr = ''; renderRoom('بنفتح الروم…');
@@ -31,7 +31,7 @@ async function enterRoom(code, make) {
 }
 /* أي تجديد يوصلنا واحنا جوه معناه إن صاحبه موجود، مهما كانت ساعته */
 function arrivals(old, u) {
-  for (const x of room.M) { if (x.id === u) continue; const o = old.find(y => y.id === x.id), was = o && liveOf({ ...room, M: [o] }).length; if (o && o.at === x.at) continue; room.got[x.id] = Date.now(); if (!was) say(`أهلًا ${cleanNick(x.n)}! بقينا ${ar(liveOf(room).length)} في الروم.`, 'wave'); }
+  for (const x of room.M) { if (x.id === u) continue; const o = old.find(y => y.id === x.id), was = o && liveOf({ ...room, M: [o] }).length; if (o && o.at === x.at) continue; room.got[x.id] = Date.now(); if (!was) say(`أهلًا ${cleanNick(x.n)}! بقينا ${ar(liveOf(room).length)} في الروم.`, 'wave'); else if (doneN(x) > doneN(o)) say(`مهمة خلصت عند ${cleanNick(x.n)}. برافو!`, 'happy'); }
 }
 const roomLost = () => { if (room) { roomErr = 'الاتصال بالروم اتقطع.'; leaveRoom(true); } };
 /* جلسة مشتركة: كل واحد تايمره بيمشي مع الروم، ونقاطه على الوقت اللي حضره بس */
@@ -77,10 +77,29 @@ ACT.roomCopy = async () => { const u = `${HOME}?room=${room.code}`; try { if (na
 const clocks = () => $$('#roomBox [data-ends]').forEach(e => { const l = +e.dataset.ends - srvNow(); e.textContent = l > 0 ? mmss(l) : ''; });
 function roomTick() {
   clocks(); if (!room) { if (Date.now() - openAt > 3e4 && who() && !document.hidden && $('#openList')?.offsetParent) loadOpen(); return; }
-  openBeat(); const s = myState(), g0 = `${s.st}|${s.ends}|${s.n}`;
+  openBeat(); const s = myState(), g0 = `${s.st}|${s.ends}|${s.n}|${s.td.join('|')}`;
   if (g0 !== sig || Date.now() - beat > 9e4) { sig = g0; beat = Date.now(); rt.F.setDoc(rt.F.doc(room.ref, 'm', acUser.uid), s).catch(() => { }); }
   const c = $('#rclock'); if (c) c.textContent = S.timer.ends ? mmss(left()) : '';
 }
+/* ===== مهامنا في الروم =====
+   كل واحد بيكتب قايمته في صفّه هو بس، والباقي بيشوفها. مهام اليوم الخاصة ما بتظهرش غير لو صاحبها جابها بنفسه. */
+const TD_MAX = 6, TD_LEN = 40, cleanTd = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, TD_LEN);
+const todoOf = x => (Array.isArray(x.td) ? x.td : []).slice(0, TD_MAX).map(s => ({ x: String(s)[0] === '1', t: cleanTd(String(s).slice(1)) })).filter(i => i.t), doneN = x => todoOf(x).filter(i => i.x).length;
+function myTodo() { const u = acUser?.uid, d = key(); if (!S.rtd || S.rtd.u !== u || S.rtd.d !== d) S.rtd = { u, d, L: [] }; return S.rtd.L; }
+let tdMe = '', tdAll = '';
+const tdHead = (n, L, c, me) => `<div class="tdh"><span class="mizo" style="${c}">${MIZO}</span><b ${me ? '' : 'data-raw'}>${me ? 'مهامي' : esc(n)}</b>${L.length ? `<small>${ar(L.filter(i => i.x).length)} من ${ar(L.length)}</small>` : ''}</div>${L.length ? `<div class="tdb"><i style="width:${L.filter(i => i.x).length / L.length * 100}%"></i></div>` : ''}`;
+function drawTodo() {
+  const a = $('#rtdMe'), b = $('#rtdAll'); if (!a || !room) return; const L = myTodo(), more = L.length < TD_MAX, mine = dayTasks().filter(t => !tDone(t) && !L.some(i => i.id === t.id));
+  const h = `<section class="tdc me">${tdHead('', L, pal(acUser.uid), true)}<ul>${L.map((i, k) => `<li class="${i.x ? 'done' : ''}"><button class="chk" data-act="tdX" data-i="${k}" aria-pressed="${!!i.x}" aria-label="تم: ${esc(i.t)}">${CHK}</button><span data-raw dir="auto">${esc(i.t)}</span><button class="quiet" data-act="tdDel" data-i="${k}" aria-label="مسح">×</button></li>`).join('')}</ul>${more ? `<form class="row" data-tg="todo"><input id="rtdI" maxlength="${TD_LEN}" placeholder="هنخلص إيه في الجلسة دي؟" aria-label="مهمة في الروم" autocomplete="off"><button>إضافة</button></form>${mine.length ? '<button class="quiet" data-act="tdPull">هات من مهام النهارده</button>' : ''}` : '<p class="hint">6 مهام كفاية للجلسة. نخلصهم الأول!</p>'}<p class="hint">${room.pub ? 'كل اللي يدخل الروم هيشوف القايمة دي، فبلاش حاجة خاصة.' : 'اللي في الروم بس بيشوفوا القايمة دي.'}</p></section>`;
+  if (h !== tdMe || !a.firstChild) { const i = $('#rtdI'), v = i?.value; tdMe = h; a.innerHTML = h; if (v && $('#rtdI')) $('#rtdI').value = v; }
+  const o = liveOf(room).filter(x => x.id !== acUser.uid).map(x => { const T = todoOf(x); return `<section class="tdc">${tdHead(cleanNick(x.n), T, pal(x.id))}${T.length ? `<ul>${T.map(i => `<li class="${i.x ? 'done' : ''}"><span class="chk" role="img" aria-label="${i.x ? 'خلصت' : 'لسه'}">${CHK}</span><span data-raw dir="auto">${esc(i.t)}</span></li>`).join('')}</ul>` : '<p class="hint">لسه مفيش مهام هنا.</p>'}</section>`; }).join('');
+  if (o !== tdAll || (o && !b.firstChild)) { tdAll = o; b.innerHTML = o; }
+}
+const tdSave = () => { save(); drawTodo(); roomTick(); };
+document.addEventListener('submit', e => { if (e.target.dataset.tg !== 'todo') return; e.preventDefault(); const L = myTodo(), i = $('#rtdI'), t = cleanTd(i.value); if (!t || L.length >= TD_MAX) return; L.push({ t, x: 0 }); i.value = ''; tdSave(); $('#rtdI')?.focus({ preventScroll: true }); });
+ACT.tdX = d => { const L = myTodo(), i = L[+d.i]; if (!i) return; i.x = i.x ? 0 : 1; const t = i.id && find('tasks', i.id); if (t && tDone(t) !== !!i.x) ACT.task({ id: i.id }); tdSave(); $(`[data-act=tdX][data-i="${d.i}"]`)?.focus({ preventScroll: true }); if (i.x && L.every(q => q.x)) { petals(40); say('قايمة الروم خلصت كلها. برافو!', 'happy'); } };
+ACT.tdDel = d => { myTodo().splice(+d.i, 1); tdSave(); };
+ACT.tdPull = () => { const L = myTodo(); for (const t of dayTasks()) if (L.length < TD_MAX && !tDone(t) && !L.some(i => i.id === t.id) && cleanTd(t.t)) L.push({ t: cleanTd(t.t), x: 0, id: t.id }); tdSave(); };
 let rHtml = '';
 function renderRoom(busy) {
   const b = $('#roomBox'); if (!b) return; let h; const err = roomErr ? `<p class="ace">${roomErr}</p>` : '';
@@ -93,9 +112,11 @@ function renderRoom(busy) {
     ${room.pub || room.host === acUser.uid ? `<div class="split pubn"><small class="hint">${room.pub ? 'الروم ظاهر للكل، وأي حد مسجل يقدر يدخل.' : 'الروم بالكود بس، ومش ظاهر في القايمة.'}</small>${room.host === acUser.uid ? `<button class="quiet" data-act="roomPub">${room.pub ? 'إخفاء من القايمة' : 'إظهار للكل'}</button>` : ''}</div>` : ''}
     <div class="table">${live.map(x => `<div class="seat ${x.st}"><div class="mizo" data-m="${x.st === 'focus' ? 'study' : x.st === 'break' ? 'tea' : 'idle'}" style="${pal(x.id)}">${MIZO}</div><b data-raw>${esc(cleanNick(x.n))}</b><small>${x.st === 'focus' ? 'بيذاكر' : x.st === 'break' ? 'في راحة' : 'مستني'}</small>${x.st !== 'idle' ? `<i data-ends="${+x.ends || 0}"></i>` : ''}${room.host === acUser.uid && x.id !== acUser.uid ? `<button class="quiet" data-act="kick" data-id="${esc(x.id)}">إخراج</button>` : ''}</div>`).join('')}</div>
     ${run ? '<div class="rclock"><b id="rclock"></b><small>الجلسة شغالة، نركز سوا</small></div>' : `<div class="go3"><span>نبدأ جلسة للكل:</span>${[25, 45, 60].map(m => `<button data-act="roomGo" data-v="${m}">${ar(m)} دقيقة</button>`).join('')}</div>`}
+    <div class="rtd"><div id="rtdMe"></div><div id="rtdAll"></div></div>
     <button class="quiet" data-act="roomOut">خروج من الروم</button>`;
   }
-  if (h !== rHtml || busy) { rHtml = h; b.innerHTML = h; } drawOpen(); roomTick();
+  /* دخول حد ما يمسحش اللي بنكتبه */
+  if (h !== rHtml || busy) { const i = $('#rtdI'), v = i?.value, on = i && document.activeElement === i; rHtml = h; b.innerHTML = h; drawTodo(); const j = $('#rtdI'); if (j && v) j.value = v; if (j && on) j.focus({ preventScroll: true }); } else drawTodo(); drawOpen(); roomTick();
 }
 let pendingRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 
