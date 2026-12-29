@@ -259,6 +259,7 @@ function renderReader() {
   $('#rbar').innerHTML = `<h2 class="pt">${esc(LIST[cur.n - 1].name)}</h2><button data-act="playAll">استماع</button><button class="alt" data-act="hifz">${hz ? 'رجوع للقراءة' : 'حفظ'}</button><select data-ch="reciter" aria-label="القارئ">${RECITERS.map((r, i) => `<option value="${i}" ${i == S.reciter ? 'selected' : ''}>${r[0]}</option>`).join('')}</select><button class="alt" data-act="size" data-v="-3" aria-label="تصغير الخط">−</button><button class="alt" data-act="size" data-v="3" aria-label="تكبير الخط">+</button>`;
   document.documentElement.style.setProperty('--q', S.size + 'px');
   $('#hifz').hidden = !hz; if (hz) return renderHifz();
+  times(S.reciter);
   const read = S.pages[key()] || [], A = cur.a;
   $('#text').innerHTML = (cur.bsm ? `<p class="bsm">${esc(cur.bsm)}</p>` : '') + A.map((x, i) => `<span class="ay" data-act="ay" data-i="${i}">${esc(x.t)}<span class="no">${ar(x.i)}</span></span> ` + (i === A.length - 1 || A[i + 1].p !== x.p ? `<div class="pg">صفحة ${ar(x.p)}<button class="${read.includes(x.p) ? 'ok' : ''}" data-act="page" data-v="${x.p}" data-i="${i}">${read.includes(x.p) ? 'اتقرت' : 'قريتها'}</button></div>` : '')).join('');
 }
@@ -274,11 +275,34 @@ function renderHifz() {
   let k = 0;
   $('#text').innerHTML = cur.a.slice(hz.from - 1, hz.to).map(x => `<span class="ay" data-i="${x.i - 1}">${x.t.split(' ').map(w => `<span class="w ${[0, 2, 1, 3][k++ % 4] < hz.lv ? 'h' : ''}" data-act="peek">${esc(w)}</span>`).join(' ')}<span class="no">${ar(x.i)}</span></span> `).join('');
 }
-/* المشغل */
-const au = $('#au'); let pl = null;
+/* المشغل: السورة بتشتغل من تسجيل واحد متصل، وتوقيت الآيات في recitation/ بيعرّفنا إحنا فين.
+   لو التسجيل مش متاح بنرجع لملف لكل آية. */
+const au = $('#au'); let pl = null; const TIMES = {};
 const url = g => { const r = RECITERS[S.reciter]; return `https://cdn.islamic.network/quran/audio/${r[2]}/${r[1]}/${g}.mp3`; };
+const fullUrl = (d, n) => d.alt[n] || d.base + String(n).padStart(d.pad, '0') + '.mp3';
+const times = k => TIMES[k] = TIMES[k] || fetch(`recitation/${k}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => TIMES[k] = d).catch(() => { delete TIMES[k]; return null; });
+const setSrc = u => { if (au.dataset.u !== u || au.error) { au.dataset.u = u; au.src = u; } };
+const runAu = () => au.play().catch(e => { if (e.name === 'NotAllowedError') drawPlayer(); });
+function seek(ms) { const p = pl, f = () => { if (pl === p) au.currentTime = ms / 1000; }; if (au.readyState) f(); else au.addEventListener('loadedmetadata', f, { once: true }); }
 function play(from, to, rep = 1) { pl = { n: cur.n, a: cur.a, i: from, to, rep, r: 1 }; loadAy(); }
-function loadAy() { au.src = url(pl.a[pl.i].g); au.play().catch(e => { if (e.name === 'NotAllowedError') drawPlayer(); }); if (pl.i < pl.to) new Audio().src = url(pl.a[pl.i + 1].g); drawPlayer(); markPlay(true); }
+async function loadAy() {
+  const p = pl, T = TIMES[S.reciter]; p.s = null; drawPlayer(); markPlay(true);
+  if (!p.solo) { const d = T && T.t ? T : await times(S.reciter); if (pl !== p) return; if (d && d.t[p.n - 1].length === p.a.length + 1) { p.s = d.t[p.n - 1]; p.u = fullUrl(d, p.n); } }
+  if (p.s) { setSrc(p.u); seek(p.i || p.rep > 1 ? p.s[p.i] : 0); return runAu(); }
+  setSrc(url(p.a[p.i].g)); if (au.readyState) au.currentTime = 0; runAu(); if (p.i < p.to) new Audio().src = url(p.a[p.i + 1].g);
+}
+const endPlay = () => { pl = null; au.pause(); drawPlayer(); markPlay(); };
+/* بنتابع مكاننا في التسجيل: نعلّم الآية، ونكررها في الحفظ، ونقف عند آخر آية مطلوبة */
+function follow(end) {
+  if (!pl || !pl.s || au.seeking || !au.readyState || au.dataset.u !== pl.u || (au.paused && !end)) return;
+  const t = end === true ? Infinity : au.currentTime * 1000, s = pl.s, i = pl.i;
+  if (t >= s[i + 1]) {
+    if (pl.r < pl.rep) { pl.r++; seek(s[i]); if (end === true) runAu(); return drawPlayer(); }
+    if (i >= pl.to) return end === true || pl.to < pl.a.length - 1 ? endPlay() : undefined;
+    do { pl.i++; } while (pl.rep === 1 && pl.i < pl.to && t >= s[pl.i + 1]); pl.r = 1; drawPlayer(); markPlay(true); if (end === true) endPlay();
+  }
+}
+setInterval(follow, 50);
 function drawPlayer() {
   const p = $('#player'); p.hidden = !pl; if (!pl) return; p.classList.toggle('playing', !au.paused);
   p.innerHTML = `<div class="eq"><i></i><i></i><i></i></div><span>${esc(LIST[pl.n - 1].name)}، آية ${ar(pl.a[pl.i].i)}${pl.rep > 1 ? ` · تكرار ${ar(pl.r)} من ${ar(pl.rep)}` : ''}</span><button data-act="pause">${au.paused ? 'تشغيل' : 'إيقاف'}</button><button class="quiet" data-act="stop">إغلاق</button>`;
@@ -288,8 +312,8 @@ function markPlay(scroll) {
   const e = $(`.ay[data-i="${pl.i}"]`); if (e) { e.classList.add('play'); if (scroll && !$('#quran').hidden) e.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }
 }
 au.onplay = au.onpause = drawPlayer;
-au.onended = () => { if (!pl) return; if (pl.r < pl.rep) pl.r++; else if (pl.i < pl.to) { pl.i++; pl.r = 1; } else { pl = null; drawPlayer(); return markPlay(); } loadAy(); };
-au.onerror = () => { if (pl) toast('الصوت ما اشتغلش، ممكن النت فاصل أو القارئ محتاج يتغير'); };
+au.onended = () => { if (!pl) return; if (pl.s) return follow(true); if (pl.r < pl.rep) pl.r++; else if (pl.i < pl.to) { pl.i++; pl.r = 1; } else return endPlay(); loadAy(); };
+au.onerror = () => { if (!pl) return; if (pl.s) { pl.solo = true; return loadAy(); } toast('الصوت ما اشتغلش، ممكن النت فاصل أو القارئ محتاج يتغير'); };
 
 /* ---------- الأحداث ---------- */
 function tab(v) { document.body.dataset.tab = v; $$('main>section').forEach(s => s.hidden = s.id !== v); $$('#nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); $('#sheet').hidden = true; history.replaceState(null, '', '#' + v); scrollTo(0, 0); if (v === 'today') { renderToday(); drawScene(); } if (SECS[v]) openSec(v, CUR[v], true); if (v === 'quran') { renderWard(); initQuran(); } }
@@ -322,7 +346,7 @@ const ACT = {
   card: d => { const c = find('cards', d.id); if (+d.v) { advance(c, 1); award(`card:${c.id}:${key()}`, 2); } else { c.step = 0; S.cards = [...S.cards.filter(x => x !== c), c]; } save(); renderReview(); },
   closeRest: () => $('#rest').close(), skipRest: () => { $('#rest').close(); S.timer = newTimer(); save(); tick(); },
   surah: d => openSurah(+d.v).then(() => { if (innerWidth <= 800 || $('.reader').getBoundingClientRect().top < 0) toReader(); }), resume: () => openSurah(S.last.s, S.last.i), ay: d => openSheet(+d.i), closeSheet: () => { $('#sheet').hidden = true; $$('.ay.sel').forEach(e => e.classList.remove('sel')); },
-  playAll: () => play(0, cur.a.length - 1), playHere: () => { play(sel, cur.a.length - 1); ACT.closeSheet(); }, pause: () => au.paused ? au.play() : au.pause(), stop: () => { pl = null; au.pause(); drawPlayer(); markPlay(); },
+  playAll: () => play(0, cur.a.length - 1), playHere: () => { play(sel, cur.a.length - 1); ACT.closeSheet(); }, pause: () => au.paused ? au.play() : au.pause(), stop: endPlay,
   mark: () => { S.last = { s: cur.n, i: cur.a[sel].i }; save(); renderWard(); ACT.closeSheet(); toast('حفظنا مكانك'); },
   size: d => { S.size = Math.max(21, Math.min(54, S.size + +d.v)); save(); document.documentElement.style.setProperty('--q', S.size + 'px'); },
   page: d => { const k = key(), p = +d.v, a = S.pages[k] || []; const on = !a.includes(p); S.pages[k] = on ? [...a, p] : a.filter(x => x !== p); if (on) S.last = { s: cur.n, i: cur.a[Math.min(+d.i + 1, cur.a.length - 1)].i }; save(); renderReader(); markPlay(); if (on) award(`pg:${k}:${p}`, 5); else unaward(`pg:${k}:${p}`); if (on && S.pages[k].length === S.wardGoal) { petals(); say(`ورد النهارده خلص، تقبل الله${nm()}.`, 'happy'); } },
@@ -338,7 +362,7 @@ document.addEventListener('change', e => {
   if (c === 'focus' || c === 'brk') { S[c] = num(el, DEF[c]); const T = S.timer; if (!T.ends && T.left === T.dur) { S.timer = newTimer(T.mode); tick(); } else toast('المدة الجديدة هتبدأ من الجلسة الجاية'); }
   if (c === 'city') { S.city = +el.value; loadPrayers().then(drawScene); }
   if (c === 'goal') { S.wardGoal = num(el, 2); renderWard(); }
-  if (c === 'reciter') { S.reciter = +el.value; if (pl) { const p = au.paused; loadAy(); if (p) au.pause(); } }
+  if (c === 'reciter') { S.reciter = +el.value; if (pl && !au.paused) { pl.solo = false; loadAy(); } else { if (pl) endPlay(); times(S.reciter); } }
   if (c[0] === 'h') { hz[c.slice(1)] = num(el, 1); if (hz.to < hz.from) c === 'hto' ? hz.from = hz.to : hz.to = hz.from; renderHifz(); }
   save();
 });

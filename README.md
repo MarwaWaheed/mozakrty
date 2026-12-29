@@ -105,7 +105,7 @@ Signing in is optional. The site keeps an anonymous visit count (a number that g
 ## Sources
 
 - Quran text and tafsir: [AlQuran Cloud](https://alquran.cloud/api)
-- Recitations: [Islamic Network](https://islamic.network)
+- Recitations and verse timings: [QuranicAudio](https://quranicaudio.com), [Quran.com](https://quran.com) and [MP3Quran](https://mp3quran.net), with [Islamic Network](https://islamic.network) as a fallback
 - Prayer times: [AlAdhan](https://aladhan.com/prayer-times-api)
 - Adhkar: *Hisn al-Muslim*, via [hisnmuslim.com](https://www.hisnmuslim.com)
 - Optional photo backgrounds: [Unsplash](https://unsplash.com)
