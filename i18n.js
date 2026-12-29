@@ -77,7 +77,7 @@ const EN_R = [
   [/^(.+)، كملت (\d+)\. تقبل الله\.$/, m => `${m[1]}, ${m[2]} completed. May Allah accept.`], [/^(أذكار \S+) كملت\. تقبل الله(@?)!$/, m => `${T1(m[1])} completed. May Allah accept${m[2]}!`], [/^عدّ: (\d+) من (\d+)$/, m => `Count: ${m[1]} of ${m[2]}`],
   [/^صيام (.+)$/, m => `Fast of ${T1(m[1])}`], [/^الأيام البيض بعد (.+)\.$/, m => `The white days are in ${T1(m[1])}.`], [/^(.+) ورا بعض$/, m => `${T1(m[1])} in a row`], [/^(.+) ورا بعض! ثبتنا الله وإياك(@?)\.$/, m => `${T1(m[1])} in a row! May Allah keep us steadfast${m[2]}.`], [/^الثلث الأخير بيبدأ (.+)$/, m => `The last third begins at ${T1(m[1])}`],
   [/^تمام، هفكرك (\S+) الساعة (.+)\.$/, m => `Done, I'll remind you ${m[1] === 'بكرة' ? 'tomorrow' : 'today'} at ${T1(m[2])}.`], [/^تذكير (.+)$/, m => `Reminder, ${T1(m[1])}`], [/^بكرة (\S+)، يوم صيام لمن استطاع\.$/, m => `Tomorrow is ${T1(m[1])}, a day to fast for those who can.`],
-  [/^(.+) في الروم$/, m => `${T1(m[1])} in the room`], [/^نقاطنا النهارده: (\d+)$/, m => `Your points today: ${m[1]}`], [/^عمل (.+)$/, m => `Made by ${m[1]}`], [/^(.+) بعد (.+)$/, m => `${m[1]} in ${T1(m[2])}`]
+  [/^أهلًا (.+)! بقينا (\d+) في الروم\.$/, m => `Welcome ${m[1]}! There are ${m[2]} of us in the room.`], [/^(.+) في الروم$/, m => `${T1(m[1])} in the room`], [/^نقاطنا النهارده: (\d+)$/, m => `Your points today: ${m[1]}`], [/^عمل (.+)$/, m => `Made by ${m[1]}`], [/^(.+) بعد (.+)$/, m => `${m[1]} in ${T1(m[2])}`]
 ];
 const NUM = /\+?\d+(?:[:.,]\d+)*/g, AR = /[\u0621-\u064a]/, MARK = '\u0001';
 function tr(raw) {
