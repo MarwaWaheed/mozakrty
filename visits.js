@@ -13,12 +13,11 @@ async function countVisit() {
   if (r.ok) localStorage.setItem('ghars_v', JSON.stringify({ seen: 1, day: today }));
 }
 /* المسجلين: كل حساب له صف واحد، فبيتعد مرة مهما دخل من أجهزة.
-   الاسم والإيميل بيتسجلوا بس بعد ما صاحب الحساب يشوف التنبيه: وقت التسجيل، أو بزرار "موافق" لو مسجل من قبل. وصاحبة الموقع بس بتشوفهم. */
-let agreed = false, memBusy = false, asked = false;
+   الاسم والإيميل بيتسجلوا لما حد يسجل دخول من النافذة اللي مكتوب فيها كده. وصاحبة الموقع بس بتشوفهم. */
+let agreed = false, memBusy = false;
 const memOk = u => { if (agreed) localStorage.setItem('ghars_ok', u); return u === OWNER || localStorage.getItem('ghars_ok') === u; };
 window.countMember = async () => {
   const u = acUser?.uid; if (!u || !fb || memBusy) return; const ok = memOk(u), n = cleanNick(S.name), k = cleanNick(S.nick), mark = [u, ...(ok ? [n, k, vDay().id] : [])].join('|');
-  if (!ok && !asked && !asking) { asked = true; setTimeout(() => say('صاحبة الموقع حابة تعرف مين معانا. نوريها اسمك وإيميلك؟', 'wave', ['موافق', 'memOk']), 9000); }
   if (localStorage.getItem('ghars_m') === mark) return; memBusy = true;
   try {
     const F = fb.F, ref = F.doc(fb.db, 'members', u), now = F.serverTimestamp(), old = (await F.getDoc(ref)).exists();
@@ -26,7 +25,6 @@ window.countMember = async () => {
     localStorage.setItem('ghars_m', mark);
   } finally { memBusy = false; }
 };
-ACT.memOk = () => { if (!acUser) return; localStorage.setItem('ghars_ok', acUser.uid); $$('#mizoH .bub,#mizoF .bub').forEach(b => b.hidden = true); window.countMember().catch(() => { }); };
 setInterval(() => window.countMember().catch(() => { }), 60000);
 async function showMembers() {
   if (!acUser || acUser.uid !== OWNER) return; const d = $('#stDlg'), head = '<button class="quiet mx" data-act="stClose">إغلاق</button><h2>المسجلين</h2>', back = '<button class="alt" data-act="stNew">رجوع للأرقام</button>';
@@ -34,7 +32,7 @@ async function showMembers() {
   try {
     const F = fb.F, s = await F.getDocs(F.query(F.collection(fb.db, 'members'), F.orderBy('at', 'desc'), F.limit(200))), day = t => t?.toMillis ? new Date(t.toMillis()).toLocaleDateString('en-GB') : '';
     const R = s.docs.map(x => x.data()), hid = R.filter(x => !x.e).length;
-    d.innerHTML = head + `<ul class="mem">${R.filter(x => x.e).map(x => `<li><b data-raw dir="auto">${esc(cleanNick(x.n) || cleanNick(x.k) || '—')}</b>${x.k && x.k !== x.n ? `<small><span>في الروم والترتيب:</span> <span data-raw>${esc(cleanNick(x.k))}</span></small>` : ''}<small data-raw dir="ltr">${esc(String(x.e).slice(0, 120))}</small><small><span>آخر دخول:</span> <span data-raw dir="ltr">${day(x.l)}</span></small></li>`).join('')}</ul>${hid ? `<p class="hint">${ar(hid)} لسه ما وافقوش على إظهار الاسم والإيميل.</p>` : ''}<p class="hint">القايمة دي ليكي إنتِ بس، فبلاش تتصور أو تتنشر.</p>${back}`;
+    d.innerHTML = head + `<ul class="mem">${R.filter(x => x.e).map(x => `<li><b data-raw dir="auto">${esc(cleanNick(x.n) || cleanNick(x.k) || '—')}</b>${x.k && x.k !== x.n ? `<small><span>في الروم والترتيب:</span> <span data-raw>${esc(cleanNick(x.k))}</span></small>` : ''}<small data-raw dir="ltr">${esc(String(x.e).slice(0, 120))}</small><small><span>آخر دخول:</span> <span data-raw dir="ltr">${day(x.l)}</span></small></li>`).join('')}</ul>${hid ? `<p class="hint">${ar(hid)} مسجلين من قبل القايمة دي، وهيظهروا لما يسجلوا دخول تاني.</p><p class="hint"><a href="https://console.firebase.google.com/project/${FB.projectId}/authentication/users" target="_blank" rel="noopener">إيميلاتهم في لوحة Firebase</a></p>` : ''}<p class="hint">القايمة دي ليكي إنتِ بس، فبلاش تتصور أو تتنشر.</p>${back}`;
   } catch { d.innerHTML = head + `<p class="ace">الأسماء مش متاحة دلوقتي.</p>${back}`; }
 }
 ACT.members = showMembers;
