@@ -87,8 +87,8 @@ async function onUser(u) {
 const AUTH_ERR = { 'auth/operation-not-allowed': 'التسجيل بجوجل لسه مش متفعل.', 'auth/configuration-not-found': 'التسجيل بجوجل لسه مش متفعل.', 'auth/popup-blocked': 'المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة وجرب تاني.', 'auth/network-request-failed': 'النت فاصل. نجرب تاني بعد شوية.' };
 ACT.acIn = async () => {
   if (!fb) return; acErr = ''; drawAcct();
-  try { const p = new fb.U.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await fb.U.signInWithPopup(fb.auth, p); $('#acDlg').close(); say(`أهلًا${nm()}! بياناتنا بقت محفوظة على حسابك.`, 'happy'); }
-  catch (e) { if (/popup-closed|cancelled-popup/.test(e.code)) return; setSt('off', e.code === 'auth/unauthorized-domain' ? 'domain' : AUTH_ERR[e.code] || 'التسجيل ما كملش. نجرب تاني.'); }
+  try { const p = new fb.U.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); agreed = true; await fb.U.signInWithPopup(fb.auth, p); $('#acDlg').close(); say(`أهلًا${nm()}! بياناتنا بقت محفوظة على حسابك.`, 'happy'); }
+  catch (e) { agreed = false; if (/popup-closed|cancelled-popup/.test(e.code)) return; setSt('off', e.code === 'auth/unauthorized-domain' ? 'domain' : AUTH_ERR[e.code] || 'التسجيل ما كملش. نجرب تاني.'); }
 };
 async function wipeLocal() { localStorage.removeItem('ghars'); setMeta(null); await store('readwrite', s => s.delete('bg')).catch(() => { }); location.hash = ''; location.reload(); }
 let sure = '';
@@ -115,7 +115,7 @@ function drawAcct() {
   $('#acDlg').innerHTML = '<button class="quiet mx" data-act="acClose">إغلاق</button>' + (acUser
     ? `<div class="face big">${pic || `<span>${esc((acUser.displayName || acUser.email || '؟')[0])}</span>`}</div><h2>${esc(acUser.displayName || '')}</h2><p class="hint" dir="ltr">${esc(acUser.email || '')}</p><p class="acs ${acState}">${acState === 'saving' ? 'بنحفظ…' : acState === 'err' ? 'لسه ما اتحفظش' : 'كل حاجة محفوظة ✓'}</p>${err}`
       + (sure === 'out' ? ask2('بياناتك محفوظة على حسابك، وهتتشال من الجهاز ده بس.', 'acOut', 'تسجيل الخروج') : sure === 'del' ? ask2('هيتمسح الحساب وكل اللي محفوظ عليه من السحابة، ومش هينفع يرجع.', 'acDel', 'مسح نهائي') : '<div class="after" style="justify-content:center"><button data-act="acSync">حفظ دلوقتي</button><button class="alt" data-act="acOut">تسجيل الخروج</button></div>' + (acUser.uid === OWNER ? '<button class="vb" data-act="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9H4Zm6 0V4h4v16h-4Zm6 0v-6h4v6h-4Z"/></svg>زوار الموقع</button>' : '') + '<button class="quiet" data-act="acDel">مسح حسابي وبياناتي</button>')
-    : `<div class="mizo rmz" data-m="wave">${MIZO}</div><h2>نحفظ بياناتك؟</h2><p class="hint">بحساب جوجل، نقاطك ومهامك ونوتاتك وعباداتك بتفضل محفوظة، وتظهر على الموبايل والكمبيوتر.</p>${err}<button class="gb" data-act="acIn" ${fb ? '' : 'disabled'}>${G}<span>${fb ? 'الدخول بحساب جوجل' : 'لحظة…'}</span></button><p class="hint">بنستخدم الاسم والصورة والإيميل للحساب بس، ومحدش غيرك يقدر يفتح بياناتك من الموقع. ومن غير تسجيل كل حاجة شغالة عادي.</p>`);
+    : `<div class="mizo rmz" data-m="wave">${MIZO}</div><h2>نحفظ بياناتك؟</h2><p class="hint">بحساب جوجل، نقاطك ومهامك ونوتاتك وعباداتك بتفضل محفوظة، وتظهر على الموبايل والكمبيوتر.</p><p class="hint">بالتسجيل، صاحبة الموقع بتشوف اسمك وإيميلك.</p>${err}<button class="gb" data-act="acIn" ${fb ? '' : 'disabled'}>${G}<span>${fb ? 'الدخول بحساب جوجل' : 'لحظة…'}</span></button><p class="hint">مهامك ونوتاتك وعباداتك محدش غيرك يقدر يفتحها من الموقع. ومن غير تسجيل كل حاجة شغالة عادي.</p>`);
 }
 $('#acDlg').addEventListener('click', e => { if (e.target.id === 'acDlg') e.target.close(); });
 drawAcct(); if (meta) loadSdk().catch(() => { });

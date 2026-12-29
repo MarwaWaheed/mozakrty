@@ -86,11 +86,17 @@ service cloud.firestore {
           || (request.resource.data.get('lock', false) == false && inside() && room().get('pub', false) == true));
       allow delete: if request.auth != null && (id == request.auth.uid || inside() || room().host == request.auth.uid);
     }
-    // One mark per account (its first visit time, nothing else), so accounts can be counted. Only the site owner may count them.
+    // One row per account: first visit, last visit, and, once the person has seen the notice, their name in the site and email.
+    // People write only their own row, with their real sign-in email. Only the site owner may list the rows.
     match /members/{uid} {
+      function short(t) { return t is string && t.size() <= 16; }
+      function row(d) {
+        return d.keys().hasOnly(['at', 'n', 'k', 'e', 'l']) && short(d.get('n', '')) && short(d.get('k', ''))
+          && d.get('e', '') in ['', request.auth.token.get('email', '')] && d.get('l', request.time) == request.time;
+      }
       allow get, delete: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      allow create: if request.auth != null && request.auth.uid == uid && row(request.resource.data) && request.resource.data.at == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid && row(request.resource.data) && request.resource.data.at == resource.data.at;
       allow list: if request.auth != null && request.auth.uid == 'ccXqKEkITFUpUuGbiA3kBFqKcmS2';
     }
     // Anonymous visit counters: anyone may add exactly one,
