@@ -37,7 +37,7 @@ Focus sessions grow a tree, prayers and tasks earn points, and Mizo the little r
 
 ### Motivation
 - **Points, levels and a daily journey** with five stops to complete. Focus minutes between Fajr and noon count ten times.
-- **Study rooms:** friends join with a code and start one shared timer. No microphone and no chat.
+- **Study rooms:** open a room to everyone or keep it to friends with a code, and start one shared timer. No microphone and no chat.
 - **Leaderboards** by day, week and month. Joining is optional and shows only a nickname and a total.
 - **Mizo**, a character who suggests the next step, celebrates progress and delivers reminders.
 - **Contemplation mode:** a quiet night sky with verses about creation. Tap a constellation to learn its name, or tap the sky to plant a star.
@@ -100,7 +100,7 @@ Then open `http://localhost:8000`.
 
 ## Privacy
 
-Signing in is optional. The site keeps an anonymous visit count (a number that goes up by one, with nothing about the visitor) and uses no other analytics. Without an account, tasks, notes and progress stay in the visitor's own browser. After signing in with Google, the same data is also stored in Cloud Firestore, where the security rules let each user reach only their own document. Study rooms share a nickname and timer status with the people in the room. The leaderboard, for those who join it, shares a nickname and point totals with signed-in users. Signing out clears the device, and the account and its data can be deleted from the account window. Other outside services are used only to load content such as Quran text, recitations, prayer times, fonts and images.
+Signing in is optional. The site keeps an anonymous visit count (a number that goes up by one, with nothing about the visitor) and uses no other analytics. Without an account, tasks, notes and progress stay in the visitor's own browser. After signing in with Google, the same data is also stored in Cloud Firestore, where the security rules let each user reach only their own document. Study rooms share a nickname and timer status with the people in the room. A room its host opens to everyone also shows the host's nickname, the number of people and the session time to signed-in users. The leaderboard, for those who join it, shares a nickname and point totals with signed-in users. Signing out clears the device, and the account and its data can be deleted from the account window. Other outside services are used only to load content such as Quran text, recitations, prayer times, fonts and images.
 
 ## Sources
 

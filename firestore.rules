@@ -19,12 +19,14 @@ service cloud.firestore {
         && request.resource.data.pts is int && request.resource.data.pts > 0 && request.resource.data.pts <= 200000;
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
-    // Study rooms: a room can be opened only by its code, and only members see who is inside.
+    // Study rooms: rooms cannot be listed here, and only members see who is inside.
+    // A room marked "pub" also has a small card in /open (below); any other room is reached only by its code.
     match /rooms/{code} {
       function member() { return exists(/databases/$(database)/documents/rooms/$(code)/m/$(request.auth.uid)); }
       allow get: if request.auth != null;
       allow create: if request.auth != null && code.matches('^[A-Z0-9]{6}$')
-        && request.resource.data.keys().hasOnly(['host', 'at']) && request.resource.data.host == request.auth.uid;
+        && request.resource.data.keys().hasOnly(['host', 'at', 'pub']) && request.resource.data.host == request.auth.uid
+        && request.resource.data.get('pub', false) is bool;
       // Members start a shared session of three hours at most (five minutes of clock drift allowed).
       function session(t) {
         return t.keys().hasOnly(['ends', 'dur', 'by']) && name(t.by)
@@ -32,11 +34,12 @@ service cloud.firestore {
           && t.ends is number && t.ends <= request.time.toMillis() + 11100000;
       }
       function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
-      // Only the host edits the list of removed people.
+      // Only the host edits the list of removed people, or shows and hides the room.
       allow update: if request.auth != null && (
         (member() && changed().hasOnly(['t']) && session(request.resource.data.t))
         || (resource.data.host == request.auth.uid && changed().hasOnly(['out'])
-          && request.resource.data.out is list && request.resource.data.out.size() <= 50));
+          && request.resource.data.out is list && request.resource.data.out.size() <= 50)
+        || (resource.data.host == request.auth.uid && changed().hasOnly(['pub']) && request.resource.data.pub is bool));
       allow delete: if request.auth != null && resource.data.host == request.auth.uid;
       match /m/{uid} {
         allow read: if request.auth != null && member();
@@ -49,6 +52,21 @@ service cloud.firestore {
         allow delete: if request.auth != null && (request.auth.uid == uid
           || get(/databases/$(database)/documents/rooms/$(code)).data.host == request.auth.uid);
       }
+    }
+    // Cards of the open rooms: a nickname, a head count and the session's end time. No account ids.
+    // Only people inside a room that its host marked "pub" can write its card.
+    match /open/{code} {
+      function inside() { return exists(/databases/$(database)/documents/rooms/$(code)/m/$(request.auth.uid)); }
+      function host() { return get(/databases/$(database)/documents/rooms/$(code)).data.host; }
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 20;
+      allow create, update: if request.auth != null && inside()
+        && get(/databases/$(database)/documents/rooms/$(code)).data.get('pub', false) == true
+        && request.resource.data.keys().hasOnly(['n', 'c', 'ends', 'at']) && name(request.resource.data.n)
+        && request.resource.data.c is int && request.resource.data.c >= 1 && request.resource.data.c <= 50
+        && request.resource.data.ends is number && request.resource.data.ends <= request.time.toMillis() + 11100000
+        && request.resource.data.at == request.time;
+      allow delete: if request.auth != null && (inside() || host() == request.auth.uid);
     }
     // Anonymous visit counters: anyone may add exactly one,
     // and only to the running total or to today's count (UTC+2). Only the site owner may read them.

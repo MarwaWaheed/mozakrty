@@ -18,10 +18,10 @@ async function enterRoom(code, make) {
   roomErr = ''; renderRoom('بنفتح الروم…');
   try {
     const { F, db: d } = await realtime(), u = acUser.uid, ref = F.doc(d, 'rooms', code);
-    if (make) await F.setDoc(ref, { host: u, at: Date.now() }); else { const s = await F.getDoc(ref); if (!s.exists()) throw Object.assign(Error(), { code: 'no-room' }); if ((s.data().out || []).includes(u)) throw Object.assign(Error(), { code: 'out' }); }
+    if (make) await F.setDoc(ref, { host: u, at: Date.now(), pub: make === 'pub' }); else { const s = await F.getDoc(ref); if (!s.exists()) throw Object.assign(Error(), { code: 'no-room' }); if ((s.data().out || []).includes(u)) throw Object.assign(Error(), { code: 'out' }); }
     await F.setDoc(F.doc(ref, 'm', u), myState());
-    room = { code, ref, M: [], t: null, host: make ? u : '', off: [] }; sessionStorage.setItem('ghars_room', code);
-    room.off.push(F.onSnapshot(ref, s => { if (!room) return; if (!s.exists()) return leaveRoom(true); const v = s.data(); if ((v.out || []).includes(u)) { roomErr = OUT_MSG; return leaveRoom(true); } room.host = v.host; onShared(v.t); renderRoom(); }, roomLost));
+    room = { code, ref, M: [], t: null, host: make ? u : '', pub: false, off: [] }; oSig = ''; sessionStorage.setItem('ghars_room', code);
+    room.off.push(F.onSnapshot(ref, s => { if (!room) return; if (!s.exists()) return leaveRoom(true); const v = s.data(); if ((v.out || []).includes(u)) { roomErr = OUT_MSG; return leaveRoom(true); } room.host = v.host; room.pub = v.pub === true; onShared(v.t); renderRoom(); }, roomLost));
     room.off.push(F.onSnapshot(F.collection(ref, 'm'), s => { if (!room) return; room.M = s.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => a.id < b.id ? -1 : 1); if (room.seen && !room.M.some(x => x.id === u)) return leaveRoom(true); room.seen = true; renderRoom(); }, roomLost));
     renderRoom();
   } catch (e) { room = null; roomErr = e.code === 'out' ? OUT_MSG : e.code === 'no-room' ? 'مفيش روم بالكود ده. نراجع الحروف.' : /permission/.test(e.code || '') ? 'الروم لسه مش متفعل على الموقع.' : 'الروم ما اتفتحش. ممكن النت يكون فاصل.'; sessionStorage.removeItem('ghars_room'); renderRoom(); }
@@ -33,33 +33,60 @@ function onShared(t) {
   if (S.timer.ends && Math.abs(S.timer.ends - t.ends) < 2000) return;
   const dur = Math.floor(l / 6e4) * 6e4; S.timer = { mode: 'focus', dur, left: dur, ends: t.ends }; save(); tick(); say('الجلسة بدأت. كلنا مع بعض!', 'study');
 }
-ACT.roomNew = () => { if (saveNick('#rnick')) enterRoom(newCode(), true); };
+ACT.roomNew = () => { const p = $('#rpub')?.checked; if (saveNick('#rnick')) enterRoom(newCode(), p ? 'pub' : 'code'); };
+/* ===== الروم المفتوح للكل =====
+   كارت صغير في open/الكود: اسم صاحب الروم والعدد ووقت الجلسة بس. واحد من الموجودين بيجدده، ولو محدش جدده 4 دقايق بيختفي. */
+const OPEN_MAX = 10, liveOf = r => r.M.filter(x => Date.now() - x.at < 24e4 || x.id === acUser.uid);
+let oSig = '', oBeat = 0, openAt = 0, openR = null, oHtml = '';
+const openRef = r => rt.F.doc(rt.db, 'open', r.code);
+function openBeat() {
+  if (!room.pub || !room.seen) return; const L = liveOf(room); if (L[0]?.id !== acUser.uid) return;
+  const now = Date.now(), h = L.find(x => x.id === room.host), v = { n: cleanNick(h?.n) || nick(), c: Math.min(L.length, 50), ends: room.t && room.t.ends > now ? room.t.ends : 0 }, k = `${v.n}|${v.c}|${v.ends}`;
+  if (k === oSig && now - oBeat < 9e4) return; oSig = k; oBeat = now; rt.F.setDoc(openRef(room), { ...v, at: rt.F.serverTimestamp() }).catch(() => { });
+}
+async function loadOpen() {
+  openAt = Date.now();
+  try { if (!fb) await loadSdk(); const F = fb.F, s = await F.getDocs(F.query(F.collection(fb.db, 'open'), F.orderBy('at', 'desc'), F.limit(20))); openR = s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => /^[A-Z0-9]{6}$/.test(x.id) && x.c > 0 && Date.now() - x.at.toMillis() < 24e4); } catch { openR = 'err'; }
+  drawOpen();
+}
+function drawOpen() {
+  const b = $('#openList'); if (!b) return;
+  const h = !openR ? '<p class="hint">بندوّر على روم مفتوح…</p>' : openR === 'err' ? '<p class="ace">القايمة مش متاحة دلوقتي.</p>' : !openR.length ? '<p class="hint">مفيش روم مفتوح دلوقتي. نفتح أول واحد؟</p>'
+    : `<ul class="ol">${openR.map(x => { const on = x.ends > Date.now(), full = x.c >= OPEN_MAX; return `<li><span class="mizo" data-m="${on ? 'study' : 'idle'}" style="${pal(x.id)}">${MIZO}</span><div><b data-raw>${esc(cleanNick(x.n))}</b><small>${many(+x.c || 1, 'واحد', 'اتنين', 'أشخاص')} في الروم</small><small>${on ? `<span>بيذاكروا، فاضل</span> <i data-ends="${+x.ends || 0}"></i>` : 'لسه الجلسة ما بدأتش'}</small></div>${full ? '<em>مكتمل</em>' : `<button data-act="roomJoin" data-id="${x.id}">دخول</button>`}</li>`; }).join('')}</ul>`;
+  if (h !== oHtml || !b.firstChild) { oHtml = h; b.innerHTML = h; } clocks();
+}
+ACT.roomJoin = d => { if (saveNick('#rnick')) enterRoom(d.id); };
+ACT.openRe = () => { openR = null; drawOpen(); loadOpen(); };
+ACT.roomPub = async () => { if (!room || room.host !== acUser.uid) return; const r = room, on = !r.pub; try { await rt.F.updateDoc(r.ref, { pub: on }); oSig = ''; if (!on) await rt.F.deleteDoc(openRef(r)); toast(on ? 'الروم بقى ظاهر للكل' : 'الروم بقى بالكود بس'); } catch { toast('التغيير ما تمش، نجرب تاني'); } };
 document.addEventListener('submit', e => { if (e.target.dataset.tg !== 'join') return; e.preventDefault(); const c = e.target.c.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { roomErr = 'الكود 6 حروف وأرقام.'; return renderRoom(); } if (saveNick('#rnick')) enterRoom(c); });
 function saveNick(q) { const n = cleanNick($(q)?.value ?? nick()); if (!n) { roomErr = 'نكتب اسم الأول.'; renderRoom(); return false; } S.nick = n; save(); return true; }
 ACT.roomGo = d => { if (!room) return; const dur = +d.v * 6e4; rt.F.updateDoc(room.ref, { t: { ends: Date.now() + dur, dur, by: nick() } }).catch(() => toast('الجلسة ما بدأتش، نجرب تاني')); };
-async function leaveRoom(gone) { const r = room; if (!r) return; room = null; r.off.forEach(f => f()); sessionStorage.removeItem('ghars_room'); renderRoom(); if (!gone) try { await rt.F.deleteDoc(rt.F.doc(r.ref, 'm', acUser.uid)); if (r.M.length <= 1 && r.host === acUser.uid) await rt.F.deleteDoc(r.ref); } catch { } }
+async function leaveRoom(gone) { const r = room; if (!r) return; room = null; r.off.forEach(f => f()); sessionStorage.removeItem('ghars_room'); openAt = 0; openR = null; renderRoom(); if (!gone) try { if (r.pub && liveOf(r).length <= 1) await rt.F.deleteDoc(openRef(r)).catch(() => { }); await rt.F.deleteDoc(rt.F.doc(r.ref, 'm', acUser.uid)); if (r.M.length <= 1 && r.host === acUser.uid) await rt.F.deleteDoc(r.ref); } catch { } }
 ACT.roomOut = () => leaveRoom();
 ACT.kick = d => { if (!room || room.host !== acUser.uid) return; const { F, db: b } = rt, w = F.writeBatch(b); w.update(room.ref, { out: F.arrayUnion(d.id) }); w.delete(F.doc(room.ref, 'm', d.id)); w.commit().catch(() => toast('الإخراج ما تمش، نجرب تاني')); };
 ACT.roomCopy = async () => { const u = `${HOME}?room=${room.code}`; try { if (navigator.share && innerWidth <= 800) return await navigator.share({ title: EN ? 'Mozakrty' : 'مذاكرتي', text: EN ? 'Come study with me' : 'تعالى نذاكر سوا', url: u }); await navigator.clipboard.writeText(u); toast('اللينك اتنسخ'); } catch { } };
+const clocks = () => $$('#roomBox [data-ends]').forEach(e => { const l = +e.dataset.ends - Date.now(); e.textContent = l > 0 ? mmss(l) : ''; });
 function roomTick() {
-  if (!room) return; const s = myState(), g0 = `${s.st}|${s.ends}|${s.n}`;
+  clocks(); if (!room) { if (Date.now() - openAt > 6e4 && who() && !document.hidden && $('#openList')?.offsetParent) loadOpen(); return; }
+  openBeat(); const s = myState(), g0 = `${s.st}|${s.ends}|${s.n}`;
   if (g0 !== sig || Date.now() - beat > 9e4) { sig = g0; beat = Date.now(); rt.F.setDoc(rt.F.doc(room.ref, 'm', acUser.uid), s).catch(() => { }); }
-  const c = $('#rclock'); if (c) c.textContent = S.timer.ends ? mmss(left()) : ''; $$('#roomBox [data-ends]').forEach(e => { const l = +e.dataset.ends - Date.now(); e.textContent = l > 0 ? mmss(l) : ''; });
+  const c = $('#rclock'); if (c) c.textContent = S.timer.ends ? mmss(left()) : '';
 }
 let rHtml = '';
 function renderRoom(busy) {
   const b = $('#roomBox'); if (!b) return; let h; const err = roomErr ? `<p class="ace">${roomErr}</p>` : '';
   if (!who()) h = needIn('الروم بيجمعك مع صحابك وقت المذاكرة، فبنحتاج حساب عشان نعرف مين دخل.');
   else if (busy) h = `<p class="hint">${busy}</p>`;
-  else if (!room) h = `${err}<label class="fl">الاسم اللي هيظهر في الروم<input id="rnick" maxlength="${NICK}" value="${esc(nick())}"></label><div class="two"><div class="opt"><h3>روم جديد</h3><p class="hint">هيطلع كود، نبعته للي هيذاكر معانا.</p><button data-act="roomNew">فتح روم</button></div><form class="opt" data-tg="join"><h3>معايا كود</h3><input name="c" maxlength="8" placeholder="ABC234" autocomplete="off" dir="ltr" aria-label="كود الروم" value="${esc(pendingRoom)}"><button>دخول</button></form></div><p class="hint">من غير مايك ولا شات. بنشوف بس مين بيذاكر دلوقتي.</p>`;
+  else if (!room) h = `${err}<label class="fl">الاسم اللي هيظهر في الروم<input id="rnick" maxlength="${NICK}" value="${esc(nick())}"></label><div class="opt"><div class="split"><h3>مفتوح للكل دلوقتي</h3><button class="quiet" data-act="openRe">تحديث</button></div><div id="openList"></div></div><div class="two"><div class="opt"><h3>روم جديد</h3><label class="ck"><input type="checkbox" id="rpub" checked><span>يظهر للكل في القايمة</span></label><p class="hint">هيظهر اسمك والعدد لكل اللي مسجلين، ويقدروا يدخلوا. من غير العلامة، الدخول بالكود بس.</p><button data-act="roomNew">فتح روم</button></div><form class="opt" data-tg="join"><h3>معايا كود</h3><input name="c" maxlength="8" placeholder="ABC234" autocomplete="off" dir="ltr" aria-label="كود الروم" value="${esc(pendingRoom)}"><button>دخول</button></form></div><p class="hint">من غير مايك ولا شات. بنشوف بس مين بيذاكر دلوقتي.</p>`;
   else {
-    const now = Date.now(), live = room.M.filter(x => now - x.at < 24e4 || x.id === acUser.uid), run = S.timer.ends && S.timer.mode === 'focus';
+    const live = liveOf(room), run = S.timer.ends && S.timer.mode === 'focus';
     h = `<div class="rh"><div><small>كود الروم</small><b class="code" dir="ltr">${room.code}</b></div><button class="alt" data-act="roomCopy">نسخ لينك الدعوة</button></div>
+    ${room.pub || room.host === acUser.uid ? `<div class="split pubn"><small class="hint">${room.pub ? 'الروم ظاهر للكل، وأي حد مسجل يقدر يدخل.' : 'الروم بالكود بس، ومش ظاهر في القايمة.'}</small>${room.host === acUser.uid ? `<button class="quiet" data-act="roomPub">${room.pub ? 'إخفاء من القايمة' : 'إظهار للكل'}</button>` : ''}</div>` : ''}
     <div class="table">${live.map(x => `<div class="seat ${x.st}"><div class="mizo" data-m="${x.st === 'focus' ? 'study' : x.st === 'break' ? 'tea' : 'idle'}" style="${pal(x.id)}">${MIZO}</div><b data-raw>${esc(cleanNick(x.n))}</b><small>${x.st === 'focus' ? 'بيذاكر' : x.st === 'break' ? 'في راحة' : 'مستني'}</small>${x.st !== 'idle' ? `<i data-ends="${+x.ends || 0}"></i>` : ''}${room.host === acUser.uid && x.id !== acUser.uid ? `<button class="quiet" data-act="kick" data-id="${esc(x.id)}">إخراج</button>` : ''}</div>`).join('')}</div>
     ${run ? '<div class="rclock"><b id="rclock"></b><small>الجلسة شغالة، نركز سوا</small></div>' : `<div class="go3"><span>نبدأ جلسة للكل:</span>${[25, 45, 60].map(m => `<button data-act="roomGo" data-v="${m}">${ar(m)} دقيقة</button>`).join('')}</div>`}
     <button class="quiet" data-act="roomOut">خروج من الروم</button>`;
   }
-  if (h !== rHtml || busy) { rHtml = h; b.innerHTML = h; } roomTick();
+  if (h !== rHtml || busy) { rHtml = h; b.innerHTML = h; } drawOpen(); roomTick();
 }
 let pendingRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 
@@ -97,7 +124,7 @@ ACT.bOff = async () => { S.board = { on: false }; save(); await window.wipeBoard
 ART.room = () => svg(`<path d="M20 118H180" stroke="#c99a5b" stroke-width="13" stroke-linecap="round"/><path d="M40 124V152M160 124V152" stroke="#8a5a2b" stroke-width="9" stroke-linecap="round"/>${[[62, '#d8405f', 0], [138, '#5c86d6', -.5]].map(([x, c, d]) => `<g transform="translate(${x} 78)"><g class="a-bob" style="animation-delay:${d}s"><path d="M0 -34V-46" stroke="#8fb3aa" stroke-width="4" stroke-linecap="round"/><path d="M0 -44C-3 -54 -13 -58 -22 -55C-19 -46 -10 -41 0 -44Z" fill="#2f8f72"/><path d="M0 -45C1 -56 12 -62 24 -59C22 -48 11 -41 0 -45Z" fill="#5cc49a"/><rect x="-20" y="22" width="40" height="22" rx="10" fill="#f4faf8"/><rect x="-46" y="-13" width="12" height="25" rx="6" fill="${c}"/><rect x="34" y="-13" width="12" height="25" rx="6" fill="${c}"/><rect x="-40" y="-34" width="80" height="62" rx="27" fill="#f4faf8"/><rect x="-31" y="-25" width="62" height="44" rx="19" fill="#16302d"/><rect x="-18" y="-13" width="9" height="15" rx="4.500" fill="#7df0c4"/><rect x="9" y="-13" width="9" height="15" rx="4.500" fill="#7df0c4"/><path d="M-6 7Q0 13 6 7" fill="none" stroke="#7df0c4" stroke-width="3" stroke-linecap="round"/></g></g>`).join('')}<path d="M44 112q18 -9 36 0q-18 -3 -36 0ZM120 112q18 -9 36 0q-18 -3 -36 0Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>`);
 ART.board = () => svg(`<path d="M24 146V104H74V146ZM126 146V116H176V146Z" fill="#9db5d6"/><path d="M75 146V80H125V146Z" fill="#ffc861"/><g font-family="Readex Pro" font-weight="600" text-anchor="middle" fill="#1d1a2b"><text x="100" y="124" font-size="30">1</text><text x="49" y="134" font-size="22">2</text><text x="151" y="140" font-size="20">3</text></g><g class="a-bob"><path d="M80 20H120V38Q120 58 100 60Q80 58 80 38Z" fill="#ffd98a"/><path d="M80 26H66Q66 46 84 48M120 26H134Q134 46 116 48" fill="none" stroke="#ffd98a" stroke-width="6" stroke-linecap="round"/><path d="M96 58h8v10h-8ZM86 68h28v8H86Z" fill="#e0a83c"/></g>${[[36, 60], [166, 70], [30, 24], [172, 26]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><path class="glow" style="animation-delay:-${i * .6}s" d="M0 -10Q1.500 -1.500 10 0Q1.500 1.500 0 10Q-1.500 1.500 -10 0Q-1.500 -1.500 0 -10Z" fill="#ff8fa6"/></g>`).join('')}`);
 SECS.together = {
-  room: ['روم المذاكرة', '#7a3f6d', () => room ? room.M.length : 0, () => room ? `${many(room.M.length, 'واحد', 'اتنين', 'أشخاص')} في الروم` : 'نذاكر مع بعض من غير كلام', () => 'وجود حد جنبنا بيخلينا نكمل. نبعت الكود لصاحب ونبدأ.'],
+  room: ['روم المذاكرة', '#7a3f6d', () => room ? room.M.length : 0, () => room ? `${many(room.M.length, 'واحد', 'اتنين', 'أشخاص')} في الروم` : 'نذاكر مع بعض من غير كلام', () => 'وجود حد جنبنا بيخلينا نكمل. ندخل روم مفتوح، أو نفتح واحد ونبدأ.'],
   board: ['الترتيب', '#8a5a12', () => 0, () => `نقاطنا النهارده: ${ar(sumFor('d'))}`, () => 'المنافسة الحلوة إننا نسبق نفسنا امبارح.']
 };
 CUR.together = 'room';
