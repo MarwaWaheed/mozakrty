@@ -86,7 +86,7 @@ service cloud.firestore {
           || (request.resource.data.get('lock', false) == false && inside() && room().get('pub', false) == true));
       allow delete: if request.auth != null && (id == request.auth.uid || inside() || room().host == request.auth.uid);
     }
-    // One row per account: first visit, last visit, and, once the person has seen the notice, their name in the site and email.
+    // One row per account: first visit, last visit, their name in the site and email. The sign-in and account windows tell people this.
     // People write only their own row, with their real sign-in email. Only the site owner may list the rows.
     match /members/{uid} {
       function short(t) { return t is string && t.size() <= 16; }
