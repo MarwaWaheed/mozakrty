@@ -8,6 +8,7 @@
       "**/.*",
       "**/.*/**",
       "docs/**",
+      "tools/**",
       "README.md"
     ],
     "headers": [

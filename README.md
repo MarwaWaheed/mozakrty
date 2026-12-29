@@ -82,6 +82,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. Optional si
 | `adhkar.js`, `adh.js` | Adhkar texts and the counter |
 | `worship.js` | Hijri dates, fasting, night prayer and point bonuses |
 | `together.js` | Study rooms and leaderboards |
+| `tools/import_members.py` | One-time import of older accounts into the owner's list |
 | `i18n.js` | English translation layer |
 | `sync.js`, `firestore.rules` | Google sign-in, cross-device merge and access rules |
 | `visits.js` | Anonymous visit counter |

@@ -16,7 +16,7 @@ async function countVisit() {
    فيه الاسم اللي كاتبه والإيميل وآخر دخول، ومكتوب في نافذة الحساب إن صاحبة الموقع بتشوفهم. وهي بس اللي تقدر تفتحهم. */
 let memBusy = false;
 window.countMember = async () => {
-  const u = acUser?.uid; if (!u || !fb || memBusy) return; const n = cleanNick(S.name), k = cleanNick(S.nick), mark = [u, n, k, vDay().id].join('|');
+  const u = acUser?.uid; if (!u || !fb || memBusy) return; const n = cleanNick(S.name) || cleanNick(acUser.displayName), k = cleanNick(S.nick), mark = [u, n, k, vDay().id].join('|');
   if (localStorage.getItem('ghars_m') === mark) return; memBusy = true;
   try {
     const F = fb.F, ref = F.doc(fb.db, 'members', u), now = F.serverTimestamp(), old = (await F.getDoc(ref)).exists();
